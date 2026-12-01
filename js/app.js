@@ -438,15 +438,15 @@ function showGuestCodeCreatedModal(guestObj) {
         </button>
       </div>
 
-      <p class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-5 font-bold leading-relaxed">
-        📌 กรุณาจดหรือแคปหน้าจอรหัส <span class="font-mono">${guestObj.studentId}</span> ไว้ เพื่อใช้กรอกเข้าสู่ระบบกลับมาเล่นต่อและดูสถิติในครั้งถัดไป
+      <p class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-5 font-bold">
+        บันทึกรหัส <span class="font-mono">${guestObj.studentId}</span> ไว้ใช้เข้าสู่ระบบในครั้งถัดไป
       </p>
 
       <button
         type="button"
         onclick="document.getElementById('guestCodeCreatedModal').remove(); routeAfterLogin(gameState.student);"
-        class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold py-4 px-6 rounded-xl shadow-xl transition-all active:scale-95 text-base cursor-pointer">
-        เริ่มทำแบบทดสอบก่อนเรียน (7 นาที 30 วินาที) <i class="fas fa-arrow-right ml-1"></i>
+        class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all active:scale-95 text-base cursor-pointer">
+        เริ่มทำแบบทดสอบก่อนเรียน <i class="fas fa-arrow-right ml-1"></i>
       </button>
     </div>
   `;
@@ -521,11 +521,11 @@ function renderStageSelectionHub() {
         <div class="p-6 md:p-8">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
             <div>
-              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold mb-2">
-                <i class="fas fa-map-marked-alt text-indigo-500"></i> แผนที่ภารกิจ 3 ด่าน (${student.userType === "guest" ? `บุคคลทั่วไป • รหัส ${student.studentId}` : `ปีการศึกษา ${student.academicYear}`})
-              </div>
-              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                แผนที่ภารกิจสะสมชิ้นส่วนศิลาประพันธ์
+              <span class="text-xs font-bold text-indigo-600 block mb-1">
+                ${student.userType === "guest" ? `บุคคลทั่วไป • รหัส ${student.studentId}` : `ปีการศึกษา ${student.academicYear}`}
+              </span>
+              <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+                ด่านการเรียนรู้ (3 ด่าน)
               </h2>
             </div>
 
@@ -536,24 +536,23 @@ function renderStageSelectionHub() {
               </div>
               <div class="bg-emerald-50/80 px-4 py-2 rounded-2xl border border-emerald-200/80 text-center">
                 <span class="text-[11px] text-emerald-700 font-semibold block">หลังเรียน</span>
-                <span class="text-lg font-extrabold text-emerald-950 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "รอทำหลังด่าน 3"}</span>
+                <span class="text-lg font-extrabold text-emerald-950 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "-"}</span>
               </div>
               <div class="bg-amber-50/80 px-4 py-2 rounded-2xl border border-amber-200/80 text-center">
-                <span class="text-[11px] text-amber-700 font-semibold block">ความก้าวหน้า</span>
+                <span class="text-[11px] text-amber-700 font-semibold block">ความคืบหน้า</span>
                 <span class="text-lg font-extrabold text-amber-600 font-mono">${progressPercent}%</span>
               </div>
             </div>
           </div>
 
-          <div class="w-full bg-slate-100 h-3.5 rounded-full p-0.5 border border-slate-200/80 mb-3 overflow-hidden">
+          <div class="w-full bg-slate-100 h-3 rounded-full p-0.5 border border-slate-200/80 mb-2.5 overflow-hidden">
             <div 
               class="bg-gradient-to-r from-indigo-600 via-violet-500 to-amber-400 h-full rounded-full transition-all duration-700" 
               style="width: ${progressPercent}%"></div>
           </div>
 
           <p class="text-xs text-slate-500">
-            สะสมชิ้นส่วนศิลาประพันธ์แล้ว: <strong class="text-indigo-900 font-bold">${completedCount} / 3 ชิ้น</strong>
-            • ด่านที่ผ่านแล้วสามารถกดเข้ามา <strong class="text-slate-700">เล่นทบทวนซ้ำ</strong> หรือ <strong class="text-slate-700">ดูเฉลย</strong> ได้ตลอดเวลาโดยยึดสถิติครั้งแรกไว้เสมอ
+            ผ่านแล้ว <strong class="text-indigo-900 font-bold">${completedCount}/3 ด่าน</strong> • ด่านที่ผ่านแล้วเข้าเล่นทบทวนได้ (เก็บสถิติครั้งแรก)
           </p>
         </div>
       </div>
@@ -569,19 +568,19 @@ function renderStageSelectionHub() {
             <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
             <div class="p-6">
               <div class="flex justify-between items-start mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-emerald-500/25">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-emerald-500/25">
                   1
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[0] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 1 ? "bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
-                  ${tablets[0] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 1 ? "✨ กำลังลุย" : "🔒 รอปลดล็อก"}
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[0] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 1 ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[0] ? "ผ่านแล้ว" : stage === 1 ? "กำลังทำ" : "ล็อก"}
                 </span>
               </div>
 
-              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-emerald-700 transition-colors">
-                ด่านที่ 1: ผังผูกพันฉันทลักษณ์
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1 group-hover:text-emerald-700 transition-colors">
+                ด่านที่ 1: ผังฉันทลักษณ์
               </h3>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                ลากเส้นตรงฉาก SVG เชื่อมโยงสัมผัสบังคับ 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 1
+              <p class="text-xs text-slate-500">
+                โยงเส้นสัมผัสบังคับ 4 ข้อ
               </p>
             </div>
           </div>
@@ -589,7 +588,7 @@ function renderStageSelectionHub() {
           <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
             <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage1 || 0).toLocaleString()}</span>
             <span class="bg-emerald-600 group-hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
-              ${tablets[0] ? 'ทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+              ${tablets[0] ? 'ทบทวน <i class="fas fa-redo"></i>' : 'เข้าเล่น <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
@@ -602,19 +601,19 @@ function renderStageSelectionHub() {
             <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 to-blue-500"></div>
             <div class="p-6">
               <div class="flex justify-between items-start mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-indigo-500/25">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-indigo-500/25">
                   2
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[1] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 2 ? "bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
-                  ${tablets[1] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 2 ? "✨ กำลังลุย" : "🔒 รอปลดล็อก"}
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[1] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 2 ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[1] ? "ผ่านแล้ว" : stage === 2 ? "กำลังทำ" : "ล็อก"}
                 </span>
               </div>
 
-              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-indigo-700 transition-colors">
-                ด่านที่ 2: เรียงร้อยบทร้อยกรอง
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1 group-hover:text-indigo-700 transition-colors">
+                ด่านที่ 2: เรียงร้อยคำประพันธ์
               </h3>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                ลากวางหรือกดแตะสลับวรรคคำประพันธ์ 8 วรรค 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 2
+              <p class="text-xs text-slate-500">
+                เรียงลำดับวรรคคำประพันธ์ 4 ข้อ
               </p>
             </div>
           </div>
@@ -622,7 +621,7 @@ function renderStageSelectionHub() {
           <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
             <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage2 || 0).toLocaleString()}</span>
             <span class="bg-indigo-600 group-hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
-              ${tablets[1] ? 'ทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+              ${tablets[1] ? 'ทบทวน <i class="fas fa-redo"></i>' : 'เข้าเล่น <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
@@ -635,19 +634,19 @@ function renderStageSelectionHub() {
             <div class="h-1.5 w-full bg-gradient-to-r from-violet-600 to-amber-400"></div>
             <div class="p-6">
               <div class="flex justify-between items-start mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-violet-500/25">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-violet-500/25">
                   3
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[2] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 3 ? "bg-violet-50 text-violet-700 border-violet-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
-                  ${tablets[2] ? "💎 ส่งแล้ว (ทบทวนได้)" : stage === 3 ? "✨ ด่านสุดท้าย" : "🔒 รอปลดล็อก"}
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[2] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 3 ? "bg-violet-50 text-violet-700 border-violet-200" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[2] ? "ส่งแล้ว" : stage === 3 ? "ด่านสุดท้าย" : "ล็อก"}
                 </span>
               </div>
 
-              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-violet-700 transition-colors">
-                ด่านที่ 3: จารึกคำประพันธ์ลงผลึก
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1 group-hover:text-violet-700 transition-colors">
+                ด่านที่ 3: แต่งคำประพันธ์
               </h3>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                สุ่มโจทย์แต่งคำประพันธ์ส่งครูตรวจ (เต็ม 1,200) แล้วทำแบบทดสอบหลังเรียนทันที
+              <p class="text-xs text-slate-500">
+                สุ่มโจทย์แต่งคำประพันธ์ (เต็ม 1,200 คะแนน)
               </p>
             </div>
           </div>
@@ -655,7 +654,7 @@ function renderStageSelectionHub() {
           <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
             <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${student.stage3Submission?.graded ? (stageScores.stage3 || 0).toLocaleString() : (student.stage3Submission?.submitted ? "รอครูตรวจ" : "0")}</span>
             <span class="bg-gradient-to-r from-violet-600 to-indigo-600 group-hover:from-violet-700 group-hover:to-indigo-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
-              ${tablets[2] ? 'ดูงาน / ฝึกเพิ่ม <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+              ${tablets[2] ? 'ดูงาน / ฝึกเพิ่ม <i class="fas fa-redo"></i>' : 'เข้าเล่น <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>

@@ -80,10 +80,10 @@ function renderTestQuestion() {
   const isPre = testMode === "pre";
   const badgeBg = isPre ? "bg-indigo-100 text-indigo-900 border-indigo-300" : "bg-emerald-100 text-emerald-900 border-emerald-300";
   const accentGrad = isPre ? "from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700" : "from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700";
-  const titleLabel = isPre ? "แบบทดสอบก่อนเรียน (Pre-test)" : "แบบทดสอบหลังเรียน (Post-test)";
+  const titleLabel = isPre ? "แบบทดสอบก่อนเรียน" : "แบบทดสอบหลังเรียน";
   const subLabel = isPre
-    ? "ทำแบบทดสอบก่อนเริ่มบทเรียน จำนวน 15 ข้อ (เวลา 7 นาที 30 วินาที) ตอบได้ข้อละ 1 ครั้ง"
-    : "ทำแบบทดสอบหลังเรียนครบทั้ง 3 ด่าน จำนวน 15 ข้อ (เวลา 7 นาที 30 วินาที) เพื่อวัดพัฒนาการเรียนรู้";
+    ? "15 ข้อ • เวลา 7 นาที 30 วินาที • ตอบได้ข้อละ 1 ครั้ง"
+    : "15 ข้อ • เวลา 7 นาที 30 วินาที • วัดผลหลังเรียน";
 
   const student = gameState.student;
   const mins = Math.floor(gameState.stageTimerRemaining / 60);
@@ -264,20 +264,20 @@ function renderPreTestSummary(result, isAutoTimeout) {
         📝
       </div>
       ${isAutoTimeout ? `<span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">⏰ หมดเวลา 7 นาที 30 วินาที ระบบส่งคำตอบให้อัตโนมัติ</span>` : ""}
-      <h2 class="text-2xl md:text-3xl font-black text-indigo-950 mb-2">บันทึกผลแบบทดสอบก่อนเรียนแล้ว!</h2>
-      <p class="text-sm text-gray-600 mb-6">
-        ผลคะแนนก่อนเรียนของคุณถูกบันทึกเรียบร้อยแล้ว (ระบบยังไม่เฉลยคำตอบเพื่อให้วัดผลหลังเรียนได้อย่างแม่นยำ)
+      <h2 class="text-2xl font-extrabold text-indigo-950 mb-2">บันทึกคะแนนก่อนเรียนแล้ว</h2>
+      <p class="text-xs text-slate-500 mb-5">
+        ดูเฉลยได้หลังทำแบบทดสอบหลังเรียนเสร็จสิ้น
       </p>
 
-      <div class="bg-indigo-50 p-6 rounded-2xl border-2 border-indigo-200 mb-6">
-        <span class="text-xs font-bold text-indigo-700 uppercase block mb-1">คะแนนแบบทดสอบก่อนเรียน</span>
-        <span class="text-5xl font-black text-indigo-900 font-mono">${result.score} <span class="text-2xl text-indigo-500">/ ${result.total}</span></span>
+      <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-200 mb-6">
+        <span class="text-xs font-bold text-indigo-700 block mb-1">คะแนนก่อนเรียน</span>
+        <span class="text-5xl font-black text-indigo-900 font-mono">${result.score} <span class="text-2xl text-indigo-400">/ ${result.total}</span></span>
       </div>
 
       <button
         onclick="switchScreen('knowledge')"
-        class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold py-4 px-6 rounded-xl shadow-xl transition-all active:scale-95 text-base cursor-pointer flex items-center justify-center gap-2">
-        เข้าสู่แหล่งเรียนรู้ก่อนเริ่มเกม 3 ด่าน <i class="fas fa-book-reader"></i>
+        class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition-all active:scale-95 text-base cursor-pointer flex items-center justify-center gap-2">
+        ไปที่แหล่งเรียนรู้ <i class="fas fa-book-open"></i>
       </button>
     </div>
   `;
@@ -299,9 +299,9 @@ function renderPostTestSummary(result, isAutoTimeout) {
         🎓
       </div>
       ${isAutoTimeout ? `<span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">⏰ หมดเวลา 7 นาที 30 วินาที ระบบส่งคำตอบให้อัตโนมัติ</span>` : ""}
-      <h2 class="text-2xl md:text-3xl font-black text-emerald-950 mb-2">ยินดีด้วย! จบการเรียนรู้ครบทุกขั้นตอนแล้ว</h2>
-      <p class="text-sm text-gray-600 mb-6">
-        บันทึกสถิติแบบทดสอบหลังเรียนเรียบร้อยแล้ว คุณสามารถดูเฉลยหรือกลับไปเล่นทบทวนด่านต่างๆ ได้ตลอดเวลา (ระบบจะคงสถิติการเล่นจบครั้งแรกไว้เสมอ)
+      <h2 class="text-2xl font-extrabold text-emerald-950 mb-2">เสร็จสิ้นการทดสอบหลังเรียน</h2>
+      <p class="text-xs text-slate-500 mb-6">
+        บันทึกสถิติเรียบร้อยแล้ว สามารถดูเฉลยหรือเข้าทบทวนด่านต่างๆ ได้ตลอดเวลา
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

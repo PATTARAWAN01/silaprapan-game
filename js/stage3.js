@@ -91,28 +91,23 @@ function renderStage3Screen(isReadOnly = false) {
       ${stage3IsReviewMode ? `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
           <i class="fas fa-redo-alt text-indigo-600"></i>
-          <span>โหมดฝึกแต่งทบทวน — คุณสามารถสุ่มโจทย์และฝึกแต่งเพิ่มเติมได้อย่างอิสระ โดยไม่ทับงานที่ส่งคุณครูไปแล้ว</span>
+          <span>โหมดฝึกแต่งทบทวน — ไม่บันทึกทับงานที่ส่งครูแล้ว</span>
         </div>
       ` : ""}
 
       <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-        <span class="bg-purple-100 text-purple-900 font-extrabold px-4 py-1.5 rounded-full text-xs md:text-sm">
-          ด่านที่ 3 (ด่านสุดท้าย): จารึกคำประพันธ์ลงผลึก
+        <span class="bg-violet-100 text-violet-900 font-bold px-3.5 py-1 rounded-full text-xs">
+          ด่านที่ 3: แต่งคำประพันธ์
         </span>
-        <span class="text-purple-800 font-bold text-xs md:text-sm">
+        <span class="text-slate-700 font-bold text-xs md:text-sm">
           <i class="fas fa-award text-amber-500 mr-1"></i>คะแนนจากครู:
           <span id="s3ScoreText">${student.stage3Submission?.graded ? (student.stageScores?.stage3 || 0).toLocaleString() + " / 1,200" : "รอตรวจ (เต็ม 1,200)"}</span>
         </span>
       </div>
 
-      <!-- Story Banner -->
-      <div class="bg-gradient-to-r from-purple-800 to-indigo-900 text-white rounded-2xl p-5 mb-6 shadow-lg border border-purple-400">
-        <h3 class="text-lg font-bold text-amber-300 mb-1"><i class="fas fa-gem mr-2"></i>ภารกิจหลอมรวมศิลาลงผลึก</h3>
-        <p class="text-xs text-purple-100 leading-relaxed">
-          กดปุ่มสุ่มโจทย์เพื่อรับ "เนื้อเรื่อง" และ "ประเภทคำประพันธ์" จากนั้นแต่งบทประพันธ์แล้วกดส่งเข้าสู่ระบบ
-          ${!stage3IsReviewMode ? " <strong>(เมื่อกดส่งเรียบร้อยแล้ว จะเข้าสู่แบบทดสอบหลังเรียน 7 นาที 30 วินาทีทันที!)</strong>" : ""}
-        </p>
-      </div>
+      <p class="text-xs text-slate-600 mb-5 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+        กดสุ่มหัวข้อและประเภทคำประพันธ์ จากนั้นแต่งและกดส่งให้ครูตรวจ${!stage3IsReviewMode ? " (หลังกดส่งจะเข้าแบบทดสอบหลังเรียน 7:30 นาที)" : ""}
+      </p>
 
       <!-- Spinner Section -->
       <div class="bg-purple-50/80 rounded-2xl p-5 border-2 border-dashed border-purple-300 mb-6 text-center">
@@ -307,8 +302,8 @@ function submitStage3Composition() {
 
   // พาเข้าสู่แบบทดสอบหลังเรียน (7 นาที 30 วินาที) ทันที!
   showCenteredResultPopup(
-    "💎 ส่งคำประพันธ์ครบทั้ง 3 ด่านสำเร็จ!",
-    "ส่งบทประพันธ์ให้คุณครูตรวจเรียบร้อยแล้ว! ขั้นตอนสุดท้ายคือการทำ 'แบบทดสอบหลังเรียน' จำนวน 15 ข้อ (เวลา 7 นาที 30 วินาที) กดตกลงเพื่อเริ่มทำแบบทดสอบหลังเรียนทันทีครับ",
+    "ส่งคำประพันธ์แล้ว",
+    "ขั้นตอนสุดท้าย: ทำแบบทดสอบหลังเรียน 15 ข้อ (7 นาที 30 วินาที)",
     "success",
     () => {
       startPrePostTest("post");

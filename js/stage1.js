@@ -94,7 +94,7 @@ function renderStage1Task(isReadOnly = false) {
       ${stage1IsReviewMode && !isReadOnly ? `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
           <i class="fas fa-redo-alt text-indigo-600"></i>
-          <span>โหมดเล่นทบทวน (ฝึกซ้อม) — คุณสามารถเล่นซ้ำเพื่อทบทวนได้ไม่จำกัด โดยระบบจะยึดสถิติและคะแนนจากการเล่นจบครั้งแรกไว้</span>
+          <span>โหมดทบทวน — คะแนนรอบนี้ไม่บันทึกทับสถิติครั้งแรก</span>
         </div>
       ` : ""}
 
@@ -412,10 +412,8 @@ function submitStage1Answer() {
     }
 
     showCenteredResultPopup(
-      "✨ ถูกต้องสมบูรณ์!",
-      stage1IsReviewMode
-        ? "คุณลากเส้นสัมผัสบังคับได้ถูกต้อง! (โหมดทบทวน: ไม่เปลี่ยนแปลงสถิติครั้งแรก)"
-        : "คุณลากเส้นสัมผัสบังคับได้ถูกต้องตามผังฉาก! ได้รับ +400 คะแนน",
+      "ถูกต้อง",
+      stage1IsReviewMode ? "ถูกต้อง (โหมดทบทวน)" : "ได้รับ +400 คะแนน",
       "success",
       () => {
         stage1CurrentIndex++;
@@ -437,8 +435,8 @@ function submitStage1Answer() {
 
     if (stage1TaskWrongAttempts >= 2) {
       showCenteredResultPopup(
-        "⚠️ พยายามได้ดีมากครับ!",
-        "คุณพยายามโยงเส้นในข้อนี้อย่างเต็มที่แล้ว! ระบบนำคุณเข้าสู่ภารกิจข้อถัดไปเรียบร้อยครับ",
+        "ข้ามไปข้อถัดไป",
+        "ตอบผิดครบ 2 ครั้ง ระบบพาไปข้อถัดไป",
         "warning",
         () => {
           stage1CurrentIndex++;
@@ -452,10 +450,8 @@ function submitStage1Answer() {
       );
     } else {
       showCenteredResultPopup(
-        "❌ เส้นสัมผัสยังไม่ถูกต้อง!",
-        stage1IsReviewMode
-          ? "เส้นสัมผัสยังไม่ถูกต้องตามฉันทลักษณ์ ลองตรวจสอบผังและโยงใหม่อีกครั้งครับ!"
-          : "เส้นสัมผัสยังไม่ถูกต้องตามฉันทลักษณ์ หัก 1 หัวใจ ลองตรวจสอบผังและโยงใหม่อีกครั้งครับ!",
+        "ยังไม่ถูกต้อง",
+        stage1IsReviewMode ? "ลองตรวจสอบผังและโยงใหม่อีกครั้ง" : "หัก 1 หัวใจ ลองโยงใหม่อีกครั้ง",
         "error"
       );
     }
@@ -492,8 +488,8 @@ function finishStage1() {
 
   showStageCompleteModal(
     "1",
-    "ศิลาแห่งฉันทลักษณ์ (ชิ้นที่ 1 / 3)",
+    "ผ่านด่านที่ 1: ผังฉันทลักษณ์",
     stage1Score,
-    "ยอดเยี่ยมมาก! คุณผ่านด่านที่ 1 ผังผูกพันฉันทลักษณ์ ได้รับชิ้นส่วนศิลาชิ้นที่ 1 พร้อมปลดล็อกสู่ด่านที่ 2 เรียงร้อยบทร้อยกรอง!"
+    "ปลดล็อกด่านที่ 2 เรียงร้อยคำประพันธ์แล้ว"
   );
 }
