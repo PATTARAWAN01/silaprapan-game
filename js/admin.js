@@ -4,6 +4,7 @@
  */
 
 let isAdminAuthenticated = false;
+let adminViewTab = "school"; // "school" หรือ "guest"
 let adminSelectedYear = null;
 let adminSelectedRoom = "ALL";
 let adminShowAllRoster = true; // แสดงทุกคนในรายชื่อ (รวมคนที่ยังไม่เข้าเล่น)
@@ -76,11 +77,18 @@ async function renderAdminDashboard() {
   if (!adminSelectedYear) adminSelectedYear = activeYear;
   const allYears = Array.from(new Set([...(settings.academicYears || []), activeYear, adminSelectedYear])).sort((a, b) => b.localeCompare(a));
 
-  const [roster, playedStudents, logs] = await Promise.all([
+  const [roster, playedStudents, logs, guests, guestLogs] = await Promise.all([
     fetchRosterByYear(adminSelectedYear),
     fetchAllStudentsByYear(adminSelectedYear),
-    fetchAllAccessLogsByYear(adminSelectedYear)
+    fetchAllAccessLogsByYear(adminSelectedYear),
+    fetchAllGuests(),
+    fetchAllGuestLogs()
   ]);
+
+  if (adminViewTab === "guest") {
+    renderAdminGuestView(container, guests, guestLogs, activeYear);
+    return;
+  }
 
   // รวมรายชื่อจาก Roster + ข้อมูลผลการเล่นของปีการศึกษานั้น
   const playedMap = new Map();
@@ -159,6 +167,22 @@ async function renderAdminDashboard() {
             <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
           </button>
         </div>
+      </div>
+
+      <!-- Mode Switcher: นักเรียนในโรงเรียน vs บุคคลทั่วไป -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button
+          type="button"
+          onclick="adminViewTab = 'school'; renderAdminDashboard();"
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-amber-500 text-white shadow-md cursor-pointer flex items-center gap-2">
+          <i class="fas fa-school"></i> นักเรียนในโรงเรียน (แยกตามปีการศึกษา)
+        </button>
+        <button
+          type="button"
+          onclick="adminViewTab = 'guest'; renderAdminDashboard();"
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border-2 border-indigo-200 cursor-pointer flex items-center gap-2">
+          <i class="fas fa-globe"></i> บุคคลทั่วไป / คนนอก (${guests.length} คน)
+        </button>
       </div>
 
       <!-- Academic Year Selector Bar -->
@@ -639,9 +663,10 @@ async function exportAdminReportCSV() {
 // =========================================================================
 
 async function openGradingModal(studentId, year = null) {
-  const y = year || adminSelectedYear || getActiveAcademicYear();
-  const students = await fetchAllStudentsByYear(y);
-  const student = students.find(s => String(s.studentId) === String(studentId));
+  const isGuestTarget = year === "GUEST" || isGuestId(studentId);
+  const y = isGuestTarget ? "GUEST" : (year || adminSelectedYear || getActiveAcademicYear());
+  const list = isGuestTarget ? await fetchAllGuests() : await fetchAllStudentsByYear(y);
+  const student = list.find(s => String(s.studentId).toUpperCase() === String(studentId).toUpperCase());
   if (!student || !student.stage3Submission) return;
 
   const existing = document.getElementById("gradingModal");
@@ -662,12 +687,12 @@ async function openGradingModal(studentId, year = null) {
       </div>
 
       <div class="mb-4 bg-purple-50 p-4 rounded-2xl border border-purple-200">
-        <p class="text-sm font-bold text-purple-900">นักเรียน: <span class="text-purple-700">${student.prefix}${student.fullName} (ชั้น ${student.grade}/${student.room} เลขที่ ${student.seatNo || "-"})</span></p>
+        <p class="text-sm font-bold text-purple-900">ผู้ส่งงาน: <span class="text-purple-700">${student.prefix}${student.fullName} (${isGuestTarget ? `บุคคลทั่วไป รหัส ${student.studentId}` : `ชั้น ${student.grade}/${student.room} เลขที่ ${student.seatNo || "-"}`})</span></p>
         <p class="text-xs text-purple-700 mt-1">📌 หัวข้อ: <strong>${student.stage3Submission.topic}</strong> | 📜 ประเภท: <strong>${student.stage3Submission.verseType}</strong></p>
       </div>
 
       <div class="mb-6">
-        <label class="block text-xs font-bold text-gray-500 mb-2">บทประพันธ์ที่นักเรียนพิมพ์ส่งมา:</label>
+        <label class="block text-xs font-bold text-gray-500 mb-2">บทประพันธ์ที่พิมพ์ส่งมา:</label>
         <div class="bg-slate-900 text-amber-200 font-mono p-4 rounded-xl leading-relaxed whitespace-pre-line text-base border border-slate-700 shadow-inner">
           ${student.stage3Submission.poemText || "(ไม่พบข้อความ)"}
         </div>
@@ -714,8 +739,9 @@ async function saveGradeSubmit(e, studentId, year) {
   const input = document.getElementById("gradeScoreInput");
   const scoreVal = parseInt(input ? input.value : 0, 10);
 
-  const students = await fetchAllStudentsByYear(year);
-  const student = students.find(s => String(s.studentId) === String(studentId));
+  const isGuestTarget = year === "GUEST" || isGuestId(studentId);
+  const list = isGuestTarget ? await fetchAllGuests() : await fetchAllStudentsByYear(year);
+  const student = list.find(s => String(s.studentId).toUpperCase() === String(studentId).toUpperCase());
 
   if (student) {
     const oldStage3Score = student.stageScores?.stage3 || 0;
@@ -745,6 +771,224 @@ async function confirmDeleteStudent(studentId, fullName, year) {
     showToast(`🗑️ ลบสถิติของ ${fullName} เรียบร้อยแล้ว`, "info");
     renderAdminDashboard();
   }
+}
+
+async function confirmDeleteGuest(guestCode, fullName) {
+  if (confirm(`⚠️ คุณแน่ใจหรือไม่ที่จะลบบัญชีและสถิติของบุคคลทั่วไป "${fullName}" (รหัส ${guestCode})?`)) {
+    await deleteGuestData(guestCode);
+    showToast(`🗑️ ลบข้อมูลบุคคลทั่วไป ${fullName} (${guestCode}) เรียบร้อยแล้ว`, "info");
+    renderAdminDashboard();
+  }
+}
+
+function renderAdminGuestView(container, guests, guestLogs, activeYear) {
+  const sortedGuests = [...guests].sort((a, b) => new Date(b.lastUpdated || 0) - new Date(a.lastUpdated || 0));
+  const pendingGradeCount = sortedGuests.filter(g => g.stage3Submission?.submitted && !g.stage3Submission?.graded).length;
+  const completedAllCount = sortedGuests.filter(g => g.postTest?.completed).length;
+
+  container.innerHTML = `
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-8 shadow-2xl border-2 border-indigo-300 max-w-7xl mx-auto my-4">
+      <div class="flex flex-wrap justify-between items-center pb-5 border-b border-indigo-200 gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-indigo-950 flex items-center gap-2">
+            <i class="fas fa-globe text-indigo-600"></i> แผงจัดการบุคคลทั่วไป / ผู้สนใจภายนอก
+          </h2>
+          <p class="text-xs text-gray-500 mt-1">แยกเก็บข้อมูลจากนักเรียนในโรงเรียนอย่างชัดเจน (Firebase Collection: guests)</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            onclick="exportGuestReportCSV()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+            <i class="fas fa-download"></i> ส่งออกผลคะแนนบุคคลทั่วไป (CSV)
+          </button>
+          <button
+            onclick="isAdminAuthenticated = false; promptAdminPassword();"
+            class="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+            <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button
+          type="button"
+          onclick="adminViewTab = 'school'; renderAdminDashboard();"
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-amber-50 text-amber-900 hover:bg-amber-100 border-2 border-amber-200 cursor-pointer flex items-center gap-2">
+          <i class="fas fa-school"></i> นักเรียนในโรงเรียน (ปี ${activeYear})
+        </button>
+        <button
+          type="button"
+          onclick="adminViewTab = 'guest'; renderAdminDashboard();"
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-indigo-600 text-white shadow-md cursor-pointer flex items-center gap-2">
+          <i class="fas fa-globe"></i> บุคคลทั่วไป / คนนอก (${sortedGuests.length} คน)
+        </button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 text-center">
+          <span class="text-[11px] font-bold text-indigo-800 block mb-1">บุคคลทั่วไปลงทะเบียนทั้งหมด</span>
+          <span class="text-2xl font-black text-indigo-950">${sortedGuests.length} คน</span>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 text-center">
+          <span class="text-[11px] font-bold text-purple-800 block mb-1">ด่าน 3 รอครูตรวจ</span>
+          <span class="text-2xl font-black text-purple-950">${pendingGradeCount} รายการ</span>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-center">
+          <span class="text-[11px] font-bold text-emerald-800 block mb-1">จบครบ + หลังเรียน</span>
+          <span class="text-2xl font-black text-emerald-950">${completedAllCount} คน</span>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 text-center">
+          <span class="text-[11px] font-bold text-rose-800 block mb-1">Guest Logs</span>
+          <span class="text-2xl font-black text-rose-950">${guestLogs.length} รายการ</span>
+        </div>
+      </div>
+
+      <!-- Guests Table -->
+      <h3 class="text-lg font-bold text-indigo-950 mb-4 flex items-center gap-2">
+        <i class="fas fa-users text-indigo-600"></i> รายชื่อและผลคะแนนบุคคลทั่วไป (${sortedGuests.length} คน)
+      </h3>
+
+      <div class="overflow-x-auto rounded-2xl border border-indigo-200 shadow-sm mb-8 max-h-[480px]">
+        <table class="w-full text-xs md:text-sm text-left text-gray-700">
+          <thead class="text-xs text-indigo-950 bg-indigo-100 uppercase font-extrabold sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-3 border-b">รหัสคีย์หลัก</th>
+              <th class="px-3 py-3 border-b">ชื่อ-สกุล</th>
+              <th class="px-3 py-3 border-b text-center">ก่อนเรียน (15)</th>
+              <th class="px-3 py-3 border-b text-center">หลังเรียน (15)</th>
+              <th class="px-3 py-3 border-b text-center">ด่าน 1 / 2</th>
+              <th class="px-3 py-3 border-b text-center">ด่าน 3 (แต่งกลอน)</th>
+              <th class="px-3 py-3 border-b text-center">คะแนนเกมรวม</th>
+              <th class="px-3 py-3 border-b text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-indigo-100 bg-white">
+            ${sortedGuests.length === 0 ? `
+              <tr>
+                <td colspan="8" class="text-center py-8 text-gray-400 italic">ยังไม่มีบุคคลทั่วไปลงทะเบียนเข้าใช้งาน</td>
+              </tr>
+            ` : sortedGuests.map(g => {
+              const hasSub = g.stage3Submission?.submitted;
+              const isGraded = g.stage3Submission?.graded;
+              const preText = g.preTest?.completed ? `${g.preTest.score}/15` : `<span class="text-gray-400">-</span>`;
+              const postText = g.postTest?.completed ? `<span class="text-emerald-700 font-extrabold">${g.postTest.score}/15</span>` : `<span class="text-gray-400">-</span>`;
+
+              return `
+                <tr class="hover:bg-indigo-50/50 transition-colors">
+                  <td class="px-3 py-2.5 font-mono font-extrabold text-indigo-800">${g.studentId}</td>
+                  <td class="px-3 py-2.5 font-bold text-gray-900">${g.prefix || ""}${g.fullName || ""}</td>
+                  <td class="px-3 py-2.5 text-center font-mono font-bold text-indigo-700">${preText}</td>
+                  <td class="px-3 py-2.5 text-center font-mono">${postText}</td>
+                  <td class="px-3 py-2.5 text-center text-xs font-mono">${g.stageScores?.stage1 || 0} / ${g.stageScores?.stage2 || 0}</td>
+                  <td class="px-3 py-2.5 text-center text-xs">
+                    ${!hasSub ? `<span class="text-gray-400">-</span>` :
+                      !isGraded ? `<button onclick="openGradingModal('${g.studentId}', 'GUEST')" class="bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-3 py-1 rounded-full animate-pulse cursor-pointer"><i class="fas fa-pen"></i> รอครูตรวจ</button>` :
+                      `<button onclick="openGradingModal('${g.studentId}', 'GUEST')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-2.5 py-1 rounded-full cursor-pointer">✅ +${g.stageScores?.stage3 || 0}</button>`}
+                  </td>
+                  <td class="px-3 py-2.5 text-center font-extrabold text-amber-700 font-mono">${(g.score || 0).toLocaleString()}</td>
+                  <td class="px-3 py-2.5 text-center">
+                    <button
+                      onclick="confirmDeleteGuest('${g.studentId}', '${(g.fullName || "").replace(/'/g, "")}')"
+                      title="ลบข้อมูลบุคคลทั่วไป"
+                      class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-all cursor-pointer">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Guest Logs -->
+      <h3 class="text-lg font-bold text-indigo-950 mb-4 flex items-center gap-2 pt-4 border-t border-indigo-200">
+        <i class="fas fa-history text-indigo-600"></i> ประวัติการเข้าใช้งานบุคคลทั่วไป (Guest Access Logs)
+      </h3>
+
+      <div class="overflow-x-auto rounded-2xl border border-indigo-200 shadow-sm max-h-72">
+        <table class="w-full text-xs text-left text-gray-700">
+          <thead class="text-xs text-indigo-950 bg-indigo-100 uppercase font-extrabold sticky top-0">
+            <tr>
+              <th class="px-3 py-2.5 border-b">วัน-เวลา</th>
+              <th class="px-3 py-2.5 border-b">เหตุการณ์</th>
+              <th class="px-3 py-2.5 border-b">รหัสประจำตัว</th>
+              <th class="px-3 py-2.5 border-b">ชื่อ-สกุล</th>
+              <th class="px-3 py-2.5 border-b">รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-indigo-100 bg-white">
+            ${guestLogs.length === 0 ? `
+              <tr><td colspan="5" class="text-center py-6 text-gray-400 italic">ยังไม่มีประวัติการเข้าใช้งานของบุคคลทั่วไป</td></tr>
+            ` : guestLogs.map(l => `
+              <tr class="hover:bg-indigo-50/50">
+                <td class="px-3 py-2 text-gray-500 font-mono">${new Date(l.timestamp).toLocaleString("th-TH")}</td>
+                <td class="px-3 py-2"><span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded-full">${l.eventType}</span></td>
+                <td class="px-3 py-2 font-mono font-bold text-indigo-900">${l.studentId || "-"}</td>
+                <td class="px-3 py-2 font-bold text-gray-800">${l.studentName || "-"}</td>
+                <td class="px-3 py-2 text-gray-600">${JSON.stringify(l.details || {})}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function exportGuestReportCSV() {
+  const guests = await fetchAllGuests();
+  const headers = [
+    "รหัสประจำตัว", "คำนำหน้า", "ชื่อ-นามสกุล",
+    "ก่อนเรียน (เต็ม 15)", "หลังเรียน (เต็ม 15)", "พัฒนาการ (หลัง-ก่อน)",
+    "ด่าน 1 ผังฉันทลักษณ์", "ด่าน 2 เรียงร้อย", "ด่าน 3 แต่งคำประพันธ์", "คะแนนเกมรวม",
+    "หัวใจคงเหลือ", "พักหัวใจ (ครั้ง)", "หมดเวลา (ครั้ง)", "สถานะ"
+  ];
+
+  const csvLines = [headers.join(",")];
+  guests.forEach(g => {
+    const pre = g.preTest?.completed ? g.preTest.score : "";
+    const post = g.postTest?.completed ? g.postTest.score : "";
+    const diff = pre !== "" && post !== "" ? post - pre : "";
+    const status = g.postTest?.completed
+      ? "เรียนจบครบทุกขั้นตอน"
+      : g.stage3Submission?.submitted
+        ? "ส่งด่าน 3 แล้ว (รอหลังเรียน)"
+        : g.preTest?.completed
+          ? `กำลังเล่นด่าน ${g.currentStage || 1}`
+          : "ลงทะเบียนแล้ว (รอก่อนเรียน)";
+
+    const vals = [
+      g.studentId || "",
+      g.prefix || "",
+      g.fullName || "",
+      pre, post, diff,
+      g.stageScores?.stage1 || 0,
+      g.stageScores?.stage2 || 0,
+      g.stageScores?.stage3 || 0,
+      g.score || 0,
+      g.hearts !== undefined ? g.hearts : "",
+      g.penaltyCount || 0,
+      g.timeoutCount || 0,
+      status
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+    csvLines.push(vals.join(","));
+  });
+
+  const csvContent = "\uFEFF" + csvLines.join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `silaprapan_guests_report.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("📥 ดาวน์โหลดรายงานผลคะแนนบุคคลทั่วไปเรียบร้อยแล้ว!", "success");
 }
 
 function openFirebaseConfigModal() {

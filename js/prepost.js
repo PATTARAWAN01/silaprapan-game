@@ -98,7 +98,7 @@ function renderTestQuestion() {
           <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold border ${badgeBg}">
             <i class="fas ${isPre ? "fa-clipboard-list" : "fa-graduation-cap"}"></i> ${titleLabel}
           </span>
-          <p class="text-xs text-gray-500 mt-1">${student.prefix}${student.fullName} | ชั้น ${student.grade}/${student.room} (เลขที่ ${student.seatNo || "-"})</p>
+          <p class="text-xs text-gray-500 mt-1">${student.prefix}${student.fullName} | ${student.userType === "guest" ? `บุคคลทั่วไป (รหัส ${student.studentId})` : `ชั้น ${student.grade}/${student.room} (เลขที่ ${student.seatNo || "-"})`}</p>
         </div>
 
         <div class="flex items-center gap-2 bg-amber-100 px-4 py-2 rounded-xl border border-amber-300 shadow-sm">

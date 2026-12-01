@@ -8,6 +8,8 @@ const STORAGE_KEYS = {
   ROSTER_PREFIX: "silaprapan_roster_",
   STUDENTS_PREFIX: "silaprapan_students_year_",
   LOGS_PREFIX: "silaprapan_logs_year_",
+  GUESTS: "silaprapan_guests_v2",
+  GUEST_LOGS: "silaprapan_guest_logs_v2",
   FIREBASE_CONFIG: "silaprapan_firebase_config"
 };
 
@@ -469,11 +471,18 @@ async function fetchStudentProgress(year, studentId) {
 
 async function saveStudentData(studentObj) {
   if (!studentObj || !studentObj.studentId) return;
+
+  // แยกการบันทึกบุคคลทั่วไป (รหัส Gxxxxx) ไปเก็บที่คอลเลกชัน guests ต่างหาก
+  if (studentObj.userType === "guest" || isGuestId(studentObj.studentId)) {
+    return saveGuestData(studentObj);
+  }
+
   const y = String(studentObj.academicYear || getActiveAcademicYear());
   const now = new Date().toISOString();
 
   const payload = {
     ...studentObj,
+    userType: "student",
     academicYear: y,
     lastUpdated: now
   };
@@ -481,7 +490,7 @@ async function saveStudentData(studentObj) {
 
   // 1. อัปเดต Current Session ถ้าเป็นคนเดียวกับที่ล็อกอินอยู่
   const currentSess = getCurrentSessionLocal();
-  if (!currentSess || (currentSess.studentId === payload.studentId && currentSess.academicYear === y)) {
+  if (!currentSess || (String(currentSess.studentId) === String(payload.studentId) && String(currentSess.academicYear) === y)) {
     saveCurrentSessionLocal(payload);
   }
 
@@ -581,19 +590,38 @@ function getAccessLogsLocalByYear(year) {
 }
 
 async function logAccessEvent(eventType, studentObj = null, extraData = {}) {
-  const y = String(studentObj?.academicYear || getActiveAcademicYear());
+  const isGuest = studentObj && (studentObj.userType === "guest" || isGuestId(studentObj.studentId));
+  const y = isGuest ? "GUEST" : String(studentObj?.academicYear || getActiveAcademicYear());
+
   const logEntry = {
     id: "log_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
     academicYear: y,
+    userType: isGuest ? "guest" : (studentObj ? "student" : "admin"),
     timestamp: new Date().toISOString(),
-    eventType: eventType, // LOGIN, PRETEST_DONE, STAGE_COMPLETE, TIMEOUT_WAIT, POSTTEST_DONE, ADMIN_LOGIN, ROSTER_IMPORT
+    eventType: eventType,
     studentId: studentObj?.studentId || "ADMIN",
     studentName: studentObj?.fullName ? `${studentObj.prefix || ""}${studentObj.fullName}` : "ผู้ดูแลระบบ",
-    classRoom: studentObj?.grade ? `${studentObj.grade}/${studentObj.room}` : "-",
+    classRoom: isGuest ? "บุคคลทั่วไป" : (studentObj?.grade ? `${studentObj.grade}/${studentObj.room}` : "-"),
     seatNo: studentObj?.seatNo || "-",
     score: studentObj?.score || 0,
     details: extraData
   };
+
+  if (isGuest) {
+    let gLogs = getGuestLogsLocal();
+    gLogs.unshift(logEntry);
+    if (gLogs.length > 500) gLogs = gLogs.slice(0, 500);
+    localStorage.setItem(STORAGE_KEYS.GUEST_LOGS, JSON.stringify(gLogs));
+
+    if (firestoreDb) {
+      try {
+        await firestoreDb.collection("guest_logs").doc(logEntry.id).set(logEntry);
+      } catch (e) {
+        console.warn("Failed to sync guest log to Firebase:", e);
+      }
+    }
+    return;
+  }
 
   let logs = getAccessLogsLocalByYear(y);
   logs.unshift(logEntry);
@@ -636,6 +664,194 @@ async function fetchAllAccessLogsByYear(year = null) {
       }
     } catch (e) {
       console.warn("Error fetching access logs from Firebase:", e);
+    }
+  }
+  return localLogs;
+}
+
+// =========================================================================
+// 6. ระบบจัดเก็บข้อมูลบุคคลทั่วไป / คนนอก (Collection: guests/{Gxxxxx})
+// =========================================================================
+
+function isGuestId(id) {
+  return /^G\d{5}$/i.test(String(id || "").trim());
+}
+
+function getAllGuestsLocal() {
+  const raw = localStorage.getItem(STORAGE_KEYS.GUESTS);
+  if (raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+  }
+  return [];
+}
+
+function getGuestLogsLocal() {
+  const raw = localStorage.getItem(STORAGE_KEYS.GUEST_LOGS);
+  if (raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+  }
+  return [];
+}
+
+async function generateUniqueGuestCode() {
+  const localGuests = getAllGuestsLocal();
+  const existingIds = new Set(localGuests.map(g => String(g.studentId).toUpperCase()));
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const num = Math.floor(10000 + Math.random() * 90000);
+    const candidate = `G${num}`;
+    if (existingIds.has(candidate)) continue;
+
+    if (firestoreDb) {
+      try {
+        const doc = await firestoreDb.collection("guests").doc(candidate).get();
+        if (doc.exists) {
+          existingIds.add(candidate);
+          continue;
+        }
+      } catch (e) {
+        // fallback to local uniqueness
+      }
+    }
+    return candidate;
+  }
+  return "G" + String(Date.now()).slice(-5);
+}
+
+async function saveGuestData(guestObj) {
+  if (!guestObj || !guestObj.studentId) return;
+  const code = String(guestObj.studentId).trim().toUpperCase();
+  const now = new Date().toISOString();
+
+  const payload = {
+    ...guestObj,
+    studentId: code,
+    userType: "guest",
+    academicYear: "GUEST",
+    grade: "บุคคลทั่วไป",
+    room: "-",
+    lastUpdated: now
+  };
+  if (!payload.createdTime) payload.createdTime = now;
+
+  // 1. อัปเดต Current Session ถ้าเป็นบุคคลคนเดียวกัน
+  const currentSess = getCurrentSessionLocal();
+  if (!currentSess || String(currentSess.studentId).toUpperCase() === code) {
+    saveCurrentSessionLocal(payload);
+  }
+
+  // 2. อัปเดต LocalStorage ของบุคคลทั่วไป
+  let allGuests = getAllGuestsLocal();
+  const idx = allGuests.findIndex(g => String(g.studentId).toUpperCase() === code);
+  if (idx >= 0) {
+    allGuests[idx] = { ...allGuests[idx], ...payload };
+  } else {
+    allGuests.push(payload);
+  }
+  localStorage.setItem(STORAGE_KEYS.GUESTS, JSON.stringify(allGuests));
+
+  // 3. Sync ไป Firebase Firestore: guests/{Gxxxxx}
+  if (firestoreDb) {
+    try {
+      await firestoreDb.collection("guests").doc(code).set(payload, { merge: true });
+      console.log(`☁️ Synced guest ${code} to Firebase`);
+    } catch (e) {
+      console.warn("Failed to sync guest to Firebase, saved locally:", e);
+    }
+  }
+}
+
+async function fetchGuestById(guestCode) {
+  const code = String(guestCode || "").trim().toUpperCase();
+  if (!code) return null;
+
+  let localGuests = getAllGuestsLocal();
+  const localMatch = localGuests.find(g => String(g.studentId).toUpperCase() === code) || null;
+
+  if (firestoreDb) {
+    try {
+      const doc = await firestoreDb.collection("guests").doc(code).get();
+      if (doc.exists) {
+        const remote = doc.data();
+        const idx = localGuests.findIndex(g => String(g.studentId).toUpperCase() === code);
+        if (idx >= 0) localGuests[idx] = remote;
+        else localGuests.push(remote);
+        localStorage.setItem(STORAGE_KEYS.GUESTS, JSON.stringify(localGuests));
+        return remote;
+      }
+    } catch (e) {
+      console.warn("Error fetching guest from Firebase:", e);
+    }
+  }
+  return localMatch;
+}
+
+async function fetchAllGuests() {
+  let localData = getAllGuestsLocal();
+  if (firestoreDb) {
+    try {
+      const snapshot = await firestoreDb.collection("guests").get();
+      const firebaseData = [];
+      snapshot.forEach(doc => firebaseData.push(doc.data()));
+      if (firebaseData.length > 0) {
+        const map = new Map();
+        localData.forEach(g => map.set(String(g.studentId).toUpperCase(), g));
+        firebaseData.forEach(g => map.set(String(g.studentId).toUpperCase(), g));
+        const merged = Array.from(map.values());
+        localStorage.setItem(STORAGE_KEYS.GUESTS, JSON.stringify(merged));
+        return merged;
+      }
+    } catch (e) {
+      console.warn("Error fetching guests from Firebase:", e);
+    }
+  }
+  return localData;
+}
+
+async function deleteGuestData(guestCode) {
+  const code = String(guestCode || "").trim().toUpperCase();
+  let allGuests = getAllGuestsLocal().filter(g => String(g.studentId).toUpperCase() !== code);
+  localStorage.setItem(STORAGE_KEYS.GUESTS, JSON.stringify(allGuests));
+
+  const current = getCurrentSessionLocal();
+  if (current && String(current.studentId).toUpperCase() === code) {
+    saveCurrentSessionLocal(null);
+  }
+
+  if (firestoreDb) {
+    try {
+      await firestoreDb.collection("guests").doc(code).delete();
+    } catch (e) {
+      console.warn("Failed to delete guest from Firebase:", e);
+    }
+  }
+}
+
+async function fetchAllGuestLogs() {
+  let localLogs = getGuestLogsLocal();
+  if (firestoreDb) {
+    try {
+      const snapshot = await firestoreDb.collection("guest_logs").orderBy("timestamp", "desc").limit(200).get();
+      const firebaseLogs = [];
+      snapshot.forEach(doc => firebaseLogs.push(doc.data()));
+      if (firebaseLogs.length > 0) {
+        const map = new Map();
+        localLogs.forEach(l => map.set(l.id, l));
+        firebaseLogs.forEach(l => map.set(l.id, l));
+        const merged = Array.from(map.values()).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        localStorage.setItem(STORAGE_KEYS.GUEST_LOGS, JSON.stringify(merged));
+        return merged;
+      }
+    } catch (e) {
+      console.warn("Error fetching guest logs from Firebase:", e);
     }
   }
   return localLogs;

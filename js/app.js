@@ -12,7 +12,8 @@ const gameState = {
   restTimerRemaining: 0,
   activeStageNum: null,
   activeStageReviewMode: false,
-  dashboardRoomFilter: "ALL"
+  dashboardRoomFilter: "ALL",
+  dashboardMode: null // "school" หรือ "guest" (ตั้งอัตโนมัติตามประเภทผู้ใช้งาน)
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -22,17 +23,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   const settings = await fetchSystemSettings();
   updateActiveYearUI(settings.activeAcademicYear);
 
-  // ตรวจสอบ Session ที่ล็อกอินค้างไว้ (ต้องตรงกับปีการศึกษาที่เปิดใช้งานอยู่)
+  // ตรวจสอบ Session ที่ล็อกอินค้างไว้ (รองรับทั้งนักเรียนและบุคคลทั่วไป)
   const saved = getCurrentSessionLocal();
-  if (saved && saved.studentId && String(saved.academicYear) === String(settings.activeAcademicYear)) {
-    // ดึงข้อมูลล่าสุดจาก Firebase ถ้ามี
-    const latest = await fetchStudentProgress(settings.activeAcademicYear, saved.studentId);
-    gameState.student = normalizeStudentRecord(latest || saved, settings.activeAcademicYear);
-    saveCurrentSessionLocal(gameState.student);
-    routeAfterLogin(gameState.student);
-  } else {
-    switchScreen("login");
+  if (saved && saved.studentId) {
+    if (saved.userType === "guest" || isGuestId(saved.studentId)) {
+      const latestGuest = await fetchGuestById(saved.studentId);
+      gameState.student = normalizeStudentRecord(latestGuest || saved, "GUEST");
+      saveCurrentSessionLocal(gameState.student);
+      routeAfterLogin(gameState.student);
+      return;
+    }
+    if (String(saved.academicYear) === String(settings.activeAcademicYear)) {
+      const latest = await fetchStudentProgress(settings.activeAcademicYear, saved.studentId);
+      gameState.student = normalizeStudentRecord(latest || saved, settings.activeAcademicYear);
+      saveCurrentSessionLocal(gameState.student);
+      routeAfterLogin(gameState.student);
+      return;
+    }
   }
+  switchScreen("login");
 });
 
 function updateActiveYearUI(year) {
@@ -44,14 +53,16 @@ function updateActiveYearUI(year) {
 }
 
 function normalizeStudentRecord(raw, year) {
+  const isGuest = raw.userType === "guest" || isGuestId(raw.studentId) || year === "GUEST";
   return {
-    academicYear: String(raw.academicYear || year || getActiveAcademicYear()),
-    studentId: String(raw.studentId),
-    seatNo: raw.seatNo || "-",
+    userType: isGuest ? "guest" : "student",
+    academicYear: isGuest ? "GUEST" : String(raw.academicYear || year || getActiveAcademicYear()),
+    studentId: isGuest ? String(raw.studentId).trim().toUpperCase() : String(raw.studentId).trim(),
+    seatNo: isGuest ? "-" : (raw.seatNo || "-"),
     prefix: raw.prefix || "",
     fullName: raw.fullName || "",
-    grade: raw.grade || "ม.5",
-    room: String(raw.room ?? "1"),
+    grade: isGuest ? "บุคคลทั่วไป" : (raw.grade || "ม.5"),
+    room: isGuest ? "-" : String(raw.room ?? "1"),
     preTest: raw.preTest || { completed: false, score: 0, total: 15, answers: [], completedAt: null },
     postTest: raw.postTest || { completed: false, score: 0, total: 15, answers: [], completedAt: null },
     hearts: raw.hearts !== undefined ? raw.hearts : 10,
@@ -150,12 +161,17 @@ function updateNavHeaderUI() {
   const navUser = document.getElementById("navUserStats");
   if (student && student.studentId) {
     if (navUser) {
+      const isGuest = student.userType === "guest" || isGuestId(student.studentId);
+      const subTag = isGuest
+        ? `<button type="button" onclick="copyTextToClipboard('${student.studentId}')" title="คลิกเพื่อคัดลอกรหัสเข้าใช้งาน" class="ml-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold cursor-pointer">🌍 ${student.studentId} <i class="fas fa-copy ml-0.5"></i></button>`
+        : `<span class="text-[10px] text-gray-500 font-semibold">(${student.grade}/${student.room})</span>`;
+
       navUser.classList.remove("hidden");
       navUser.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-amber-300 shadow-md text-xs font-bold">
-          <span class="text-amber-950">
-            <i class="fas fa-user-circle text-amber-600 mr-1"></i>${student.prefix}${student.fullName}
-            <span class="text-[10px] text-gray-500 font-semibold">(${student.grade}/${student.room})</span>
+          <span class="text-amber-950 flex items-center flex-wrap gap-1">
+            <i class="fas fa-user-circle text-amber-600"></i>${student.prefix}${student.fullName}
+            ${subTag}
           </span>
           <span class="text-red-500 font-extrabold"><i class="fas fa-heart"></i> ${student.hearts ?? 10}</span>
           <span class="text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full"><i class="fas fa-coins text-amber-500 mr-1"></i>${(student.score || 0).toLocaleString()}</span>
@@ -193,24 +209,77 @@ function updateTabletBadgesUI() {
 }
 
 // =========================================================================
-// ระบบเข้าสู่ระบบด้วยเลขประจำตัวนักเรียน (ดึงชื่อ-สกุล ห้อง จากรายชื่อปีการศึกษาปัจจุบัน)
+// ระบบเข้าสู่ระบบ (รับทั้งเลขประจำตัวนักเรียน และรหัสบุคคลทั่วไป Gxxxxx) + ลงทะเบียนบุคคลทั่วไป
 // =========================================================================
+
+function switchLoginTab(tab) {
+  const loginForm = document.getElementById("studentLoginForm");
+  const guestForm = document.getElementById("guestRegisterForm");
+  const btnLogin = document.getElementById("tabBtnLogin");
+  const btnGuest = document.getElementById("tabBtnGuest");
+  const errLogin = document.getElementById("loginErrorMsg");
+  const errGuest = document.getElementById("guestErrorMsg");
+
+  if (errLogin) errLogin.classList.add("hidden");
+  if (errGuest) errGuest.classList.add("hidden");
+
+  if (tab === "guest") {
+    if (loginForm) loginForm.classList.add("hidden");
+    if (guestForm) guestForm.classList.remove("hidden");
+    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold text-amber-900 hover:bg-white/70 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+  } else {
+    if (guestForm) guestForm.classList.add("hidden");
+    if (loginForm) loginForm.classList.remove("hidden");
+    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold text-amber-900 hover:bg-white/70 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+  }
+}
+
+function copyTextToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`📋 คัดลอกรหัส "${text}" เรียบร้อยแล้ว!`, "success");
+    }).catch(() => {
+      fallbackCopyText(text);
+    });
+  } else {
+    fallbackCopyText(text);
+  }
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(`📋 คัดลอกรหัส "${text}" เรียบร้อยแล้ว!`, "success");
+  } catch (e) {
+    showToast(`รหัสของคุณคือ: ${text}`, "info");
+  }
+  document.body.removeChild(ta);
+}
 
 async function handleStudentLoginSubmit(e) {
   e.preventDefault();
   const inputEl = document.getElementById("loginStudentId");
   const errEl = document.getElementById("loginErrorMsg");
   const btnEl = document.getElementById("loginSubmitBtn");
-  const studentId = (inputEl ? inputEl.value : "").trim();
+  const rawInput = (inputEl ? inputEl.value : "").trim().toUpperCase();
 
   if (errEl) {
     errEl.classList.add("hidden");
     errEl.textContent = "";
   }
 
-  if (!/^\d{4,6}$/.test(studentId)) {
+  const isGuestCode = isGuestId(rawInput);
+  const isStudentNum = /^\d{4,6}$/.test(rawInput);
+
+  if (!isGuestCode && !isStudentNum) {
     if (errEl) {
-      errEl.textContent = "⚠️ กรุณากรอกเลขประจำตัวนักเรียนเป็นตัวเลข 5 หลักครับ (เช่น 12830)";
+      errEl.textContent = "⚠️ กรุณากรอกเลขประจำตัวนักเรียน 5 หลัก (เช่น 12830) หรือรหัสบุคคลทั่วไป (เช่น G48291)";
       errEl.classList.remove("hidden");
     }
     return;
@@ -218,27 +287,49 @@ async function handleStudentLoginSubmit(e) {
 
   if (btnEl) {
     btnEl.disabled = true;
-    btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> กำลังตรวจสอบรายชื่อ...`;
+    btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> กำลังตรวจสอบข้อมูล...`;
   }
 
   try {
+    // กรณีที่ 1: รหัสบุคคลทั่วไป (Gxxxxx)
+    if (isGuestCode) {
+      const existingGuest = await fetchGuestById(rawInput);
+      if (!existingGuest) {
+        if (errEl) {
+          errEl.textContent = `❌ ไม่พบรหัสบุคคลทั่วไป "${rawInput}" ในระบบ กรุณาตรวจสอบตัวอักษรและตัวเลข หรือกดแถบ "บุคคลทั่วไป (ลงทะเบียน)" เพื่อรับรหัสใหม่`;
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const guestObj = normalizeStudentRecord(existingGuest, "GUEST");
+      gameState.student = guestObj;
+      await saveStudentData(guestObj);
+      logAccessEvent("LOGIN", guestObj, { action: "บุคคลทั่วไปเข้าสู่ระบบต่อเนื่อง" });
+
+      showToast(`🎉 ยินดีต้อนรับกลับมา ${guestObj.prefix}${guestObj.fullName} (รหัส ${guestObj.studentId})`, "success");
+      routeAfterLogin(guestObj);
+      return;
+    }
+
+    // กรณีที่ 2: นักเรียนในโรงเรียน (เลขประจำตัว 5 หลัก)
     const settings = await fetchSystemSettings();
     const activeYear = settings.activeAcademicYear || "2569";
     updateActiveYearUI(activeYear);
 
-    const rosterEntry = await findStudentInRoster(activeYear, studentId);
+    const rosterEntry = await findStudentInRoster(activeYear, rawInput);
     if (!rosterEntry) {
       if (errEl) {
-        errEl.textContent = `❌ ไม่พบเลขประจำตัว "${studentId}" ในรายชื่อนักเรียนปีการศึกษา ${activeYear} กรุณาตรวจสอบตัวเลขหรือติดต่อคุณครู`;
+        errEl.textContent = `❌ ไม่พบเลขประจำตัว "${rawInput}" ในรายชื่อนักเรียนปีการศึกษา ${activeYear} (หากไม่ใช่คนในโรงเรียน สามารถกดลงทะเบียนบุคคลทั่วไปด้านล่างได้เลย)`;
         errEl.classList.remove("hidden");
       }
       return;
     }
 
-    // ดึงประวัติการเล่นเดิมของนักเรียนคนนี้ในปีการศึกษานี้ (ถ้าเคยเล่นไว้แล้ว)
-    const existingProgress = await fetchStudentProgress(activeYear, studentId);
+    const existingProgress = await fetchStudentProgress(activeYear, rawInput);
     const studentObj = normalizeStudentRecord({
       ...(existingProgress || {}),
+      userType: "student",
       academicYear: activeYear,
       studentId: rosterEntry.studentId,
       seatNo: rosterEntry.seatNo,
@@ -265,6 +356,103 @@ async function handleStudentLoginSubmit(e) {
   }
 }
 
+async function handleGuestRegisterSubmit(e) {
+  e.preventDefault();
+  const prefixEl = document.getElementById("guestPrefix");
+  const nameEl = document.getElementById("guestFullName");
+  const errEl = document.getElementById("guestErrorMsg");
+  const btnEl = document.getElementById("guestRegisterBtn");
+
+  const prefix = prefixEl ? prefixEl.value : "";
+  const fullName = (nameEl ? nameEl.value : "").replace(/\s+/g, " ").trim();
+
+  if (errEl) {
+    errEl.classList.add("hidden");
+    errEl.textContent = "";
+  }
+
+  if (fullName.length < 2) {
+    if (errEl) {
+      errEl.textContent = "⚠️ กรุณากรอกชื่อ-นามสกุลให้ถูกต้องครับ";
+      errEl.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> กำลังสร้างรหัสประจำตัว...`;
+  }
+
+  try {
+    const guestCode = await generateUniqueGuestCode();
+    const guestObj = normalizeStudentRecord({
+      userType: "guest",
+      academicYear: "GUEST",
+      studentId: guestCode,
+      seatNo: "-",
+      prefix,
+      fullName,
+      grade: "บุคคลทั่วไป",
+      room: "-"
+    }, "GUEST");
+
+    gameState.student = guestObj;
+    await saveStudentData(guestObj);
+    logAccessEvent("GUEST_REGISTER", guestObj, { action: "ลงทะเบียนบุคคลทั่วไปใหม่", guestCode });
+
+    if (nameEl) nameEl.value = "";
+    updateNavHeaderUI();
+    showGuestCodeCreatedModal(guestObj);
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = `ลงทะเบียนและสร้างรหัสเข้าใช้งาน <i class="fas fa-key"></i>`;
+    }
+  }
+}
+
+function showGuestCodeCreatedModal(guestObj) {
+  const existing = document.getElementById("guestCodeCreatedModal");
+  if (existing) existing.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "guestCodeCreatedModal";
+  modal.className = "fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4";
+  modal.innerHTML = `
+    <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full text-center shadow-2xl border-4 border-indigo-400 animate-scale-up">
+      <div class="w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-3 shadow-md">
+        🔑
+      </div>
+      <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">✅ ลงทะเบียนบุคคลทั่วไปสำเร็จ</span>
+      <h3 class="text-2xl font-black text-indigo-950 mt-2 mb-1">รหัสประจำตัวของคุณคือ</h3>
+      <p class="text-xs text-gray-500 mb-4">${guestObj.prefix}${guestObj.fullName}</p>
+
+      <div class="bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-5 mb-4">
+        <div class="font-mono text-4xl font-black tracking-widest text-indigo-900 select-all mb-3">${guestObj.studentId}</div>
+        <button
+          type="button"
+          onclick="copyTextToClipboard('${guestObj.studentId}')"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <i class="fas fa-copy"></i> คัดลอกรหัสนี้เก็บไว้
+        </button>
+      </div>
+
+      <p class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-5 font-bold leading-relaxed">
+        📌 กรุณาจดหรือแคปหน้าจอรหัส <span class="font-mono">${guestObj.studentId}</span> ไว้ เพื่อใช้กรอกเข้าสู่ระบบกลับมาเล่นต่อและดูสถิติในครั้งถัดไป
+      </p>
+
+      <button
+        type="button"
+        onclick="document.getElementById('guestCodeCreatedModal').remove(); routeAfterLogin(gameState.student);"
+        class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold py-4 px-6 rounded-xl shadow-xl transition-all active:scale-95 text-base cursor-pointer">
+        เริ่มทำแบบทดสอบก่อนเรียน (7 นาที 30 วินาที) <i class="fas fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
 function routeAfterLogin(student) {
   if (!student.preTest?.completed) {
     startPrePostTest("pre");
@@ -285,9 +473,11 @@ function handleStudentLogout() {
   stopStageTimer();
   if (gameState.restTimer) clearInterval(gameState.restTimer);
   gameState.student = null;
+  gameState.dashboardMode = null;
   saveCurrentSessionLocal(null);
   const inputEl = document.getElementById("loginStudentId");
   if (inputEl) inputEl.value = "";
+  switchLoginTab("login");
   showToast("👋 ออกจากระบบเรียบร้อยแล้ว", "info");
   switchScreen("login");
 }
@@ -330,7 +520,7 @@ function renderStageSelectionHub() {
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider mb-1 shadow-sm">
-              <i class="fas fa-map-marked-alt text-amber-600"></i> แผนที่ภารกิจ 3 ด่าน (ปีการศึกษา ${student.academicYear})
+              <i class="fas fa-map-marked-alt text-amber-600"></i> แผนที่ภารกิจ 3 ด่าน (${student.userType === "guest" ? `บุคคลทั่วไป • รหัส ${student.studentId}` : `ปีการศึกษา ${student.academicYear}`})
             </div>
             <h2 class="text-2xl md:text-3xl font-black text-amber-950">
               แผนที่ภารกิจสะสมชิ้นส่วนศิลาประพันธ์
@@ -875,13 +1065,27 @@ async function renderDashboard() {
   if (!container) return;
 
   const activeYear = getActiveAcademicYear();
-  const students = await fetchAllStudentsByYear(activeYear);
   const current = gameState.student;
+  const isCurrentGuest = current && (current.userType === "guest" || isGuestId(current.studentId));
 
+  // ตั้งค่าแท็บเริ่มต้นให้ตรงกับประเภทผู้ใช้ที่ล็อกอินอยู่
+  if (!gameState.dashboardMode) {
+    gameState.dashboardMode = isCurrentGuest ? "guest" : "school";
+  }
+
+  const [students, guests] = await Promise.all([
+    fetchAllStudentsByYear(activeYear),
+    fetchAllGuests()
+  ]);
+
+  const showingGuests = gameState.dashboardMode === "guest";
   const rooms = Array.from(new Set(students.map(s => String(s.room || "1")))).sort((a, b) => Number(a) - Number(b));
-  const filtered = gameState.dashboardRoomFilter === "ALL"
-    ? [...students]
-    : students.filter(s => String(s.room) === String(gameState.dashboardRoomFilter));
+
+  const filtered = showingGuests
+    ? [...guests]
+    : (gameState.dashboardRoomFilter === "ALL"
+      ? [...students]
+      : students.filter(s => String(s.room) === String(gameState.dashboardRoomFilter)));
 
   filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
 
@@ -892,30 +1096,36 @@ async function renderDashboard() {
   container.innerHTML = `
     <div class="max-w-6xl mx-auto space-y-6">
       ${current ? `
-        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white rounded-3xl p-6 shadow-xl border-2 border-amber-300 flex flex-col lg:flex-row justify-between items-center gap-4">
+        <div class="bg-gradient-to-r ${isCurrentGuest ? "from-indigo-500 via-indigo-600 to-purple-700 border-indigo-300" : "from-amber-500 via-amber-600 to-amber-700 border-amber-300"} text-white rounded-3xl p-6 shadow-xl border-2 flex flex-col lg:flex-row justify-between items-center gap-4">
           <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-amber-200 flex items-center justify-center text-3xl shadow-inner">
-              🧙‍♂️
+            <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-3xl shadow-inner">
+              ${isCurrentGuest ? "🌍" : "🧙‍♂️"}
             </div>
             <div>
-              <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">ปีการศึกษา ${current.academicYear}</span>
+              <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">
+                ${isCurrentGuest ? "บุคคลทั่วไป (External Guest)" : `ปีการศึกษา ${current.academicYear}`}
+              </span>
               <h2 class="text-xl md:text-2xl font-extrabold mt-0.5">${current.prefix}${current.fullName}</h2>
-              <p class="text-xs text-amber-100">เลขประจำตัว: <span class="font-mono font-bold">${current.studentId}</span> | ชั้น ${current.grade}/${current.room} เลขที่ ${current.seatNo || "-"}</p>
+              <p class="text-xs text-white/90 flex items-center flex-wrap gap-1.5 mt-0.5">
+                ${isCurrentGuest
+                  ? `รหัสเข้าใช้งาน: <span class="font-mono font-black bg-white/20 px-2 py-0.5 rounded">${current.studentId}</span> <button type="button" onclick="copyTextToClipboard('${current.studentId}')" class="bg-white/25 hover:bg-white/40 text-white px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer"><i class="fas fa-copy mr-0.5"></i>คัดลอกรหัส</button>`
+                  : `เลขประจำตัว: <span class="font-mono font-bold">${current.studentId}</span> | ชั้น ${current.grade}/${current.room} เลขที่ ${current.seatNo || "-"}`}
+              </p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-3 text-center">
             <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
-              <span class="text-[11px] text-amber-100 block">ก่อนเรียน</span>
+              <span class="text-[11px] text-white/80 block">ก่อนเรียน</span>
               <span class="text-xl font-black text-white font-mono">${preScore !== null ? `${preScore}/15` : "-"}</span>
             </div>
             <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
-              <span class="text-[11px] text-amber-100 block">หลังเรียน</span>
+              <span class="text-[11px] text-white/80 block">หลังเรียน</span>
               <span class="text-xl font-black text-white font-mono">${postScore !== null ? `${postScore}/15` : "รอทำ"}</span>
               ${gain !== null ? `<span class="text-[10px] text-emerald-200 block font-bold">${gain >= 0 ? "+" : ""}${gain} คะแนน</span>` : ""}
             </div>
             <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
-              <span class="text-[11px] text-amber-100 block">คะแนนเกม 3 ด่าน</span>
+              <span class="text-[11px] text-white/80 block">คะแนนเกม 3 ด่าน</span>
               <span class="text-xl font-black text-white font-mono">${(current.score || 0).toLocaleString()}</span>
             </div>
             ${postScore !== null ? `
@@ -928,29 +1138,47 @@ async function renderDashboard() {
       ` : ""}
 
       <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-xl border-2 border-amber-300">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-          <h3 class="text-xl font-extrabold text-amber-950 flex items-center gap-2">
-            <i class="fas fa-trophy text-amber-500"></i> ตารางอันดับคะแนน ปีการศึกษา ${activeYear} (ยึดสถิติครั้งแรก)
-          </h3>
-
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold text-gray-600">กรองห้องเรียน:</label>
-            <select
-              onchange="gameState.dashboardRoomFilter = this.value; renderDashboard();"
-              class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold outline-none cursor-pointer">
-              <option value="ALL" ${gameState.dashboardRoomFilter === "ALL" ? "selected" : ""}>ทุกห้อง (${students.length} คน)</option>
-              ${rooms.map(r => `<option value="${r}" ${String(gameState.dashboardRoomFilter) === r ? "selected" : ""}>ห้อง ${r}</option>`).join("")}
-            </select>
+        <!-- Leaderboard Mode Switcher -->
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-amber-100">
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="gameState.dashboardMode = 'school'; renderDashboard();"
+              class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${!showingGuests ? "bg-amber-500 text-white shadow-md" : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"}">
+              <i class="fas fa-school"></i> นักเรียนในโรงเรียน ปี ${activeYear} (${students.length})
+            </button>
+            <button
+              type="button"
+              onclick="gameState.dashboardMode = 'guest'; renderDashboard();"
+              class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${showingGuests ? "bg-indigo-600 text-white shadow-md" : "bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200"}">
+              <i class="fas fa-globe"></i> บุคคลทั่วไป (${guests.length})
+            </button>
           </div>
+
+          ${!showingGuests ? `
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-gray-600">กรองห้องเรียน:</label>
+              <select
+                onchange="gameState.dashboardRoomFilter = this.value; renderDashboard();"
+                class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold outline-none cursor-pointer">
+                <option value="ALL" ${gameState.dashboardRoomFilter === "ALL" ? "selected" : ""}>ทุกห้อง (${students.length} คน)</option>
+                ${rooms.map(r => `<option value="${r}" ${String(gameState.dashboardRoomFilter) === r ? "selected" : ""}>ห้อง ${r}</option>`).join("")}
+              </select>
+            </div>
+          ` : `
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+              <i class="fas fa-users mr-1"></i> ตารางอันดับบุคคลทั่วไป (ยึดสถิติครั้งแรก)
+            </span>
+          `}
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-amber-200">
           <table class="w-full text-sm text-left text-gray-700">
-            <thead class="text-xs text-amber-950 bg-amber-100 uppercase font-extrabold">
+            <thead class="text-xs ${showingGuests ? "text-indigo-950 bg-indigo-100" : "text-amber-950 bg-amber-100"} uppercase font-extrabold">
               <tr>
                 <th class="px-3 py-3 border-b text-center">อันดับ</th>
                 <th class="px-3 py-3 border-b">ชื่อ-สกุล</th>
-                <th class="px-3 py-3 border-b text-center">ห้อง</th>
+                <th class="px-3 py-3 border-b text-center">${showingGuests ? "รหัสประจำตัว" : "ห้อง"}</th>
                 <th class="px-3 py-3 border-b text-center">ก่อนเรียน</th>
                 <th class="px-3 py-3 border-b text-center">หลังเรียน</th>
                 <th class="px-3 py-3 border-b text-center">ศิลา (3 ชิ้น)</th>
@@ -960,19 +1188,19 @@ async function renderDashboard() {
             </thead>
             <tbody class="divide-y divide-amber-100">
               ${filtered.length === 0 ? `
-                <tr><td colspan="8" class="text-center py-6 text-gray-400">ยังไม่มีข้อมูลคะแนนในปีการศึกษา ${activeYear}</td></tr>
+                <tr><td colspan="8" class="text-center py-6 text-gray-400">${showingGuests ? "ยังไม่มีข้อมูลบุคคลทั่วไป" : `ยังไม่มีข้อมูลคะแนนในปีการศึกษา ${activeYear}`}</td></tr>
               ` : filtered.map((s, idx) => {
                 const rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`;
-                const isCurrent = current && String(current.studentId) === String(s.studentId);
+                const isCurrent = current && String(current.studentId).toUpperCase() === String(s.studentId).toUpperCase();
                 const pre = s.preTest?.completed ? `${s.preTest.score}/15` : "-";
                 const post = s.postTest?.completed ? `${s.postTest.score}/15` : "-";
                 const tabs = Array.isArray(s.tablets) && s.tablets.length === 3 ? s.tablets : [false, false, false];
 
                 return `
-                  <tr class="${isCurrent ? "bg-amber-100/80 font-bold border-l-4 border-l-amber-600" : "hover:bg-amber-50/50"}">
+                  <tr class="${isCurrent ? (showingGuests ? "bg-indigo-100/70 font-bold border-l-4 border-l-indigo-600" : "bg-amber-100/80 font-bold border-l-4 border-l-amber-600") : "hover:bg-amber-50/50"}">
                     <td class="px-3 py-3 text-center text-base font-bold">${rankBadge}</td>
                     <td class="px-3 py-3 font-bold text-gray-900">${s.prefix || ""}${s.fullName || ""}</td>
-                    <td class="px-3 py-3 text-center text-xs">${s.grade || ""}/${s.room ?? ""}</td>
+                    <td class="px-3 py-3 text-center text-xs ${showingGuests ? "font-mono font-bold text-indigo-700" : ""}">${showingGuests ? s.studentId : `${s.grade || ""}/${s.room ?? ""}`}</td>
                     <td class="px-3 py-3 text-center font-mono text-xs font-bold text-indigo-700">${pre}</td>
                     <td class="px-3 py-3 text-center font-mono text-xs font-bold text-emerald-700">${post}</td>
                     <td class="px-3 py-3 text-center">
