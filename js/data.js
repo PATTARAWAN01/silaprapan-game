@@ -57,7 +57,34 @@ const KNOWLEDGE_DATA = [
       </p>
 
       <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
-        <img src="img/diagram_kap11.svg" alt="ผังกาพย์ยานี 11" class="w-full max-w-2xl h-auto rounded-xl" />
+        <svg viewBox="0 0 640 315" fill="none" class="w-full max-w-2xl h-auto rounded-xl">
+          <rect width="640" height="315" rx="20" fill="#f8faff"/>
+          <rect x="1" y="1" width="638" height="313" rx="19" stroke="#e0e7ff" stroke-width="2"/>
+          <rect x="24" y="20" width="96" height="30" rx="15" fill="#4f46e5"/>
+          <text x="72" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">แผนผัง</text>
+          <text x="320" y="42" text-anchor="middle" fill="#1e1b4b" font-size="22" font-weight="800">กาพย์ยานี 11 (2 บท)</text>
+          <text x="610" y="40" text-anchor="end" fill="#64748b" font-size="12" font-weight="600">วรรคหน้า 5 คำ • วรรคหลัง 6 คำ</text>
+          <g stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M 240 105 V 80 H 404 V 105"/>
+            <path d="M 500 105 V 134 H 192 V 160"/>
+            <path d="M 500 160 H 534 V 215 H 500"/>
+            <path d="M 240 215 V 190 H 404 V 215"/>
+            <path d="M 500 215 V 244 H 192 V 270"/>
+          </g>
+          <text x="26" y="109" fill="#94a3b8" font-size="11" font-weight="700">บทที่ 1</text>
+          <text x="26" y="219" fill="#94a3b8" font-size="11" font-weight="700">บทที่ 2</text>
+          <g fill="#dc2626" stroke="#ffffff" stroke-width="2">
+            <circle cx="112" cy="105" r="10"/><circle cx="144" cy="105" r="10"/><circle cx="176" cy="105" r="10"/><circle cx="208" cy="105" r="10"/><circle cx="240" cy="105" r="10"/>
+            <circle cx="340" cy="105" r="10"/><circle cx="372" cy="105" r="10"/><circle cx="404" cy="105" r="10"/><circle cx="436" cy="105" r="10"/><circle cx="468" cy="105" r="10"/><circle cx="500" cy="105" r="10"/>
+            <circle cx="64" cy="160" r="10"/><circle cx="96" cy="160" r="10"/><circle cx="128" cy="160" r="10"/><circle cx="160" cy="160" r="10"/><circle cx="192" cy="160" r="10"/>
+            <circle cx="340" cy="160" r="10"/><circle cx="372" cy="160" r="10"/><circle cx="404" cy="160" r="10"/><circle cx="436" cy="160" r="10"/><circle cx="468" cy="160" r="10"/><circle cx="500" cy="160" r="10"/>
+            <circle cx="112" cy="215" r="10"/><circle cx="144" cy="215" r="10"/><circle cx="176" cy="215" r="10"/><circle cx="208" cy="215" r="10"/><circle cx="240" cy="215" r="10"/>
+            <circle cx="340" cy="215" r="10"/><circle cx="372" cy="215" r="10"/><circle cx="404" cy="215" r="10"/><circle cx="436" cy="215" r="10"/><circle cx="468" cy="215" r="10"/><circle cx="500" cy="215" r="10"/>
+            <circle cx="64" cy="270" r="10"/><circle cx="96" cy="270" r="10"/><circle cx="128" cy="270" r="10"/><circle cx="160" cy="270" r="10"/><circle cx="192" cy="270" r="10"/>
+            <circle cx="340" cy="270" r="10"/><circle cx="372" cy="270" r="10"/><circle cx="404" cy="270" r="10"/><circle cx="436" cy="270" r="10"/><circle cx="468" cy="270" r="10"/><circle cx="500" cy="270" r="10"/>
+          </g>
+          <text x="544" y="191" fill="#4f46e5" font-size="11" font-weight="700">สัมผัสระหว่างบท</text>
+        </svg>
         <p class="text-xs text-slate-600 font-semibold mt-2 text-center">คำท้ายวรรค 1 ➔ คำที่ 3 วรรค 2 • คำท้ายวรรค 2 ➔ คำท้ายวรรค 3 • สัมผัสระหว่างบท: คำท้ายวรรค 4 ➔ คำท้ายวรรค 6</p>
       </div>
 
@@ -102,7 +129,43 @@ const KNOWLEDGE_DATA = [
       </p>
 
       <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
-        <img src="img/diagram_khlong4.svg" alt="ผังโคลงสี่สุภาพ" class="w-full max-w-2xl h-auto rounded-xl" />
+        <svg viewBox="0 0 640 315" fill="none" class="w-full max-w-2xl h-auto rounded-xl">
+          <rect width="640" height="315" rx="20" fill="#f8faff"/>
+          <rect x="1" y="1" width="638" height="313" rx="19" stroke="#e0e7ff" stroke-width="2"/>
+          <rect x="24" y="20" width="96" height="30" rx="15" fill="#4f46e5"/>
+          <text x="72" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">แผนผัง</text>
+          <text x="320" y="42" text-anchor="middle" fill="#1e1b4b" font-size="22" font-weight="800">โคลงสี่สุภาพ (1 บท)</text>
+          <text x="608" y="40" text-anchor="end" fill="#64748b" font-size="12" font-weight="600">เอก 7 แห่ง • โท 4 แห่ง</text>
+          <g stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M 424 105 V 133 H 244 V 160"/>
+            <path d="M 314 133 V 215 H 244"/>
+            <path d="M 424 174 V 188 H 344 V 270 H 264"/>
+          </g>
+          <g fill="#94a3b8" font-size="11" font-weight="700">
+            <text x="26" y="109">บาท 1</text><text x="26" y="164">บาท 2</text><text x="26" y="219">บาท 3</text><text x="26" y="274">บาท 4</text>
+          </g>
+          <g fill="#475569" font-size="22" font-weight="700">
+            <text x="454" y="112">(</text><text x="536" y="112">)</text>
+            <text x="454" y="222">(</text><text x="536" y="222">)</text>
+          </g>
+          <g fill="#dc2626" stroke="#ffffff" stroke-width="2">
+            <circle cx="136" cy="105" r="10"/><circle cx="172" cy="105" r="10"/><circle cx="208" cy="105" r="10"/>
+            <circle cx="388" cy="105" r="10"/><circle cx="424" cy="105" r="10"/>
+            <circle cx="482" cy="105" r="10"/><circle cx="518" cy="105" r="10"/>
+            <circle cx="100" cy="160" r="10"/><circle cx="172" cy="160" r="10"/><circle cx="208" cy="160" r="10"/><circle cx="244" cy="160" r="10"/>
+            <circle cx="100" cy="215" r="10"/><circle cx="136" cy="215" r="10"/><circle cx="208" cy="215" r="10"/><circle cx="244" cy="215" r="10"/>
+            <circle cx="388" cy="215" r="10"/>
+            <circle cx="482" cy="215" r="10"/><circle cx="518" cy="215" r="10"/>
+            <circle cx="100" cy="270" r="10"/><circle cx="172" cy="270" r="10"/><circle cx="208" cy="270" r="10"/>
+            <circle cx="460" cy="270" r="10"/><circle cx="496" cy="270" r="10"/>
+          </g>
+          <g font-size="16" font-weight="800" text-anchor="middle">
+            <text x="244" y="111" fill="#334155">เอก</text><text x="280" y="111" fill="#4f46e5">โท</text>
+            <text x="136" y="166" fill="#334155">เอก</text><text x="388" y="166" fill="#334155">เอก</text><text x="424" y="166" fill="#4f46e5">โท</text>
+            <text x="172" y="221" fill="#334155">เอก</text><text x="424" y="221" fill="#334155">เอก</text>
+            <text x="136" y="276" fill="#334155">เอก</text><text x="244" y="276" fill="#4f46e5">โท</text><text x="388" y="276" fill="#334155">เอก</text><text x="424" y="276" fill="#4f46e5">โท</text>
+          </g>
+        </svg>
         <p class="text-xs text-slate-600 font-semibold mt-2 text-center">เอก 7 แห่ง โท 4 แห่ง • คำท้ายบาท 1 ➔ คำที่ 5 บาท 2 และบาท 3 • คำท้ายบาท 2 ➔ คำที่ 5 บาท 4</p>
       </div>
     `
@@ -118,7 +181,35 @@ const KNOWLEDGE_DATA = [
       </p>
 
       <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
-        <img src="img/diagram_klon8.svg" alt="ผังกลอนแปด" class="w-full max-w-2xl h-auto rounded-xl" />
+        <svg viewBox="0 0 680 315" fill="none" class="w-full max-w-2xl h-auto rounded-xl">
+          <rect width="680" height="315" rx="20" fill="#f8faff"/>
+          <rect x="1" y="1" width="678" height="313" rx="19" stroke="#e0e7ff" stroke-width="2"/>
+          <rect x="24" y="20" width="96" height="30" rx="15" fill="#4f46e5"/>
+          <text x="72" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">แผนผัง</text>
+          <text x="340" y="42" text-anchor="middle" fill="#1e1b4b" font-size="22" font-weight="800">กลอนแปด หรือกลอนสุภาพ (2 บท)</text>
+          <g stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M 284 105 V 80 H 432 V 105"/>
+            <path d="M 572 105 V 134 H 256 V 160"/>
+            <path d="M 432 134 V 160"/>
+            <path d="M 572 160 H 604 V 215 H 572"/>
+            <path d="M 284 215 V 190 H 432 V 215"/>
+            <path d="M 572 215 V 244 H 256 V 270"/>
+            <path d="M 432 244 V 270"/>
+          </g>
+          <text x="18" y="109" fill="#94a3b8" font-size="11" font-weight="700">บท 1</text>
+          <text x="18" y="219" fill="#94a3b8" font-size="11" font-weight="700">บท 2</text>
+          <g fill="#dc2626" stroke="#ffffff" stroke-width="1.8">
+            <circle cx="88" cy="105" r="9.5"/><circle cx="116" cy="105" r="9.5"/><circle cx="144" cy="105" r="9.5"/><circle cx="172" cy="105" r="9.5"/><circle cx="200" cy="105" r="9.5"/><circle cx="228" cy="105" r="9.5"/><circle cx="256" cy="105" r="9.5"/><circle cx="284" cy="105" r="9.5"/>
+            <circle cx="376" cy="105" r="9.5"/><circle cx="404" cy="105" r="9.5"/><circle cx="432" cy="105" r="9.5"/><circle cx="460" cy="105" r="9.5"/><circle cx="488" cy="105" r="9.5"/><circle cx="516" cy="105" r="9.5"/><circle cx="544" cy="105" r="9.5"/><circle cx="572" cy="105" r="9.5"/>
+            <circle cx="60" cy="160" r="9.5"/><circle cx="88" cy="160" r="9.5"/><circle cx="116" cy="160" r="9.5"/><circle cx="144" cy="160" r="9.5"/><circle cx="172" cy="160" r="9.5"/><circle cx="200" cy="160" r="9.5"/><circle cx="228" cy="160" r="9.5"/><circle cx="256" cy="160" r="9.5"/>
+            <circle cx="376" cy="160" r="9.5"/><circle cx="404" cy="160" r="9.5"/><circle cx="432" cy="160" r="9.5"/><circle cx="460" cy="160" r="9.5"/><circle cx="488" cy="160" r="9.5"/><circle cx="516" cy="160" r="9.5"/><circle cx="544" cy="160" r="9.5"/><circle cx="572" cy="160" r="9.5"/>
+            <circle cx="88" cy="215" r="9.5"/><circle cx="116" cy="215" r="9.5"/><circle cx="144" cy="215" r="9.5"/><circle cx="172" cy="215" r="9.5"/><circle cx="200" cy="215" r="9.5"/><circle cx="228" cy="215" r="9.5"/><circle cx="256" cy="215" r="9.5"/><circle cx="284" cy="215" r="9.5"/>
+            <circle cx="376" cy="215" r="9.5"/><circle cx="404" cy="215" r="9.5"/><circle cx="432" cy="215" r="9.5"/><circle cx="460" cy="215" r="9.5"/><circle cx="488" cy="215" r="9.5"/><circle cx="516" cy="215" r="9.5"/><circle cx="544" cy="215" r="9.5"/><circle cx="572" cy="215" r="9.5"/>
+            <circle cx="60" cy="270" r="9.5"/><circle cx="88" cy="270" r="9.5"/><circle cx="116" cy="270" r="9.5"/><circle cx="144" cy="270" r="9.5"/><circle cx="172" cy="270" r="9.5"/><circle cx="200" cy="270" r="9.5"/><circle cx="228" cy="270" r="9.5"/><circle cx="256" cy="270" r="9.5"/>
+            <circle cx="376" cy="270" r="9.5"/><circle cx="404" cy="270" r="9.5"/><circle cx="432" cy="270" r="9.5"/><circle cx="460" cy="270" r="9.5"/><circle cx="488" cy="270" r="9.5"/><circle cx="516" cy="270" r="9.5"/><circle cx="544" cy="270" r="9.5"/><circle cx="572" cy="270" r="9.5"/>
+          </g>
+          <text x="612" y="191" fill="#4f46e5" font-size="10.5" font-weight="700">ระหว่างบท</text>
+        </svg>
         <p class="text-xs text-slate-600 font-semibold mt-2 text-center">ท้ายวรรคสดับ ➔ คำที่ 3 วรรครับ • ท้ายวรรครับ ➔ ท้ายวรรครอง ➔ คำที่ 3 วรรคส่ง • ระหว่างบท: ท้ายวรรคส่งบท 1 ➔ ท้ายวรรครับบท 2</p>
       </div>
     `
@@ -134,7 +225,44 @@ const KNOWLEDGE_DATA = [
       </p>
 
       <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
-        <img src="img/diagram_inthanawichian11.svg" alt="ผังอินทรวิเชียรฉันท์ 11" class="w-full max-w-2xl h-auto rounded-xl" />
+        <svg viewBox="0 0 640 340" fill="none" class="w-full max-w-2xl h-auto rounded-xl">
+          <rect width="640" height="340" rx="20" fill="#f8faff"/>
+          <rect x="1" y="1" width="638" height="338" rx="19" stroke="#e0e7ff" stroke-width="2"/>
+          <rect x="24" y="20" width="96" height="30" rx="15" fill="#4f46e5"/>
+          <text x="72" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">แผนผัง</text>
+          <text x="320" y="42" text-anchor="middle" fill="#1e1b4b" font-size="22" font-weight="800">อินทรวิเชียรฉันท์ 11 (2 บท)</text>
+          <text x="608" y="40" text-anchor="end" fill="#64748b" font-size="12" font-weight="600">ครุ (ั) • ลหุ (ุ)</text>
+          <g stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M 256 91 V 77 H 408 V 91"/>
+            <path d="M 504 121 V 141 H 192 V 151"/>
+            <path d="M 514 172 H 542 V 234 H 514"/>
+            <path d="M 256 215 V 201 H 408 V 215"/>
+            <path d="M 504 245 V 265 H 192 V 275"/>
+          </g>
+          <text x="20" y="114" fill="#94a3b8" font-size="11" font-weight="700">บท 1</text>
+          <text x="20" y="238" fill="#94a3b8" font-size="11" font-weight="700">บท 2</text>
+          <g fill="#dc2626" stroke="#ffffff" stroke-width="2">
+            <circle cx="128" cy="110" r="9.5"/><circle cx="160" cy="110" r="9.5"/><circle cx="192" cy="110" r="9.5"/><circle cx="224" cy="110" r="9.5"/><circle cx="256" cy="110" r="9.5"/>
+            <circle cx="344" cy="110" r="9.5"/><circle cx="376" cy="110" r="9.5"/><circle cx="408" cy="110" r="9.5"/><circle cx="440" cy="110" r="9.5"/><circle cx="472" cy="110" r="9.5"/><circle cx="504" cy="110" r="9.5"/>
+            <circle cx="64" cy="172" r="9.5"/><circle cx="96" cy="172" r="9.5"/><circle cx="128" cy="172" r="9.5"/><circle cx="160" cy="172" r="9.5"/><circle cx="192" cy="172" r="9.5"/>
+            <circle cx="344" cy="172" r="9.5"/><circle cx="376" cy="172" r="9.5"/><circle cx="408" cy="172" r="9.5"/><circle cx="440" cy="172" r="9.5"/><circle cx="472" cy="172" r="9.5"/><circle cx="504" cy="172" r="9.5"/>
+            <circle cx="128" cy="234" r="9.5"/><circle cx="160" cy="234" r="9.5"/><circle cx="192" cy="234" r="9.5"/><circle cx="224" cy="234" r="9.5"/><circle cx="256" cy="234" r="9.5"/>
+            <circle cx="344" cy="234" r="9.5"/><circle cx="376" cy="234" r="9.5"/><circle cx="408" cy="234" r="9.5"/><circle cx="440" cy="234" r="9.5"/><circle cx="472" cy="234" r="9.5"/><circle cx="504" cy="234" r="9.5"/>
+            <circle cx="64" cy="296" r="9.5"/><circle cx="96" cy="296" r="9.5"/><circle cx="128" cy="296" r="9.5"/><circle cx="160" cy="296" r="9.5"/><circle cx="192" cy="296" r="9.5"/>
+            <circle cx="344" cy="296" r="9.5"/><circle cx="376" cy="296" r="9.5"/><circle cx="408" cy="296" r="9.5"/><circle cx="440" cy="296" r="9.5"/><circle cx="472" cy="296" r="9.5"/><circle cx="504" cy="296" r="9.5"/>
+          </g>
+          <g font-size="14" font-weight="800" text-anchor="middle" fill="#334155">
+            <text x="128" y="96">ั</text><text x="160" y="96">ั</text><text x="192" y="131">ุ</text><text x="224" y="96">ั</text><text x="256" y="96">ั</text>
+            <text x="344" y="131">ุ</text><text x="376" y="131">ุ</text><text x="408" y="96">ั</text><text x="440" y="131">ุ</text><text x="472" y="96">ั</text><text x="504" y="96">ั</text>
+            <text x="64" y="158">ั</text><text x="96" y="158">ั</text><text x="128" y="193">ุ</text><text x="160" y="158">ั</text><text x="192" y="158">ั</text>
+            <text x="344" y="193">ุ</text><text x="376" y="193">ุ</text><text x="408" y="158">ั</text><text x="440" y="193">ุ</text><text x="472" y="158">ั</text><text x="504" y="158">ั</text>
+            <text x="128" y="220">ั</text><text x="160" y="220">ั</text><text x="192" y="255">ุ</text><text x="224" y="220">ั</text><text x="256" y="220">ั</text>
+            <text x="344" y="255">ุ</text><text x="376" y="255">ุ</text><text x="408" y="220">ั</text><text x="440" y="255">ุ</text><text x="472" y="220">ั</text><text x="504" y="220">ั</text>
+            <text x="64" y="282">ั</text><text x="96" y="282">ั</text><text x="128" y="317">ุ</text><text x="160" y="282">ั</text><text x="192" y="282">ั</text>
+            <text x="344" y="317">ุ</text><text x="376" y="317">ุ</text><text x="408" y="282">ั</text><text x="440" y="317">ุ</text><text x="472" y="282">ั</text><text x="504" y="282">ั</text>
+          </g>
+          <text x="550" y="207" fill="#4f46e5" font-size="10.5" font-weight="700">ระหว่างบท</text>
+        </svg>
         <p class="text-xs text-slate-600 font-semibold mt-2 text-center">คำท้ายวรรค 1 ➔ คำที่ 3 วรรค 2 • คำท้ายวรรค 2 ➔ คำท้ายวรรค 3 • ระหว่างบท: คำท้ายวรรค 4 ➔ คำท้ายวรรค 6</p>
       </div>
     `

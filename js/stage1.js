@@ -300,13 +300,13 @@ function redrawStage1Lines() {
     // 2. โคลงสี่สุภาพ (วิ่งผ่านช่องว่างกลาง ไม่ทับจุดใดเลย)
     else if (isKhlong) {
       if (pair("k1_7", "k2_5")) {
-        pathData = `M ${x1} ${y1} V 62 H ${x2} V ${y2}`;
+        pathData = `M 348 36 V 62 H 172 V 88`;
       } else if (pair("k1_7", "k3_5")) {
-        pathData = `M 348 36 V 62 H 236 V 140 H 172`;
+        pathData = `M 348 36 V 62 H 238 V 140 H 172`;
       } else if (pair("k2_5", "k3_5")) {
-        pathData = `M ${x1} ${y1} H 236 V ${y2} H ${x2}`;
+        pathData = `M 172 88 H 238 V 140 H 172`;
       } else if (pair("k2_7", "k4_5")) {
-        pathData = `M 348 88 V 114 H 264 V 192 H 172`;
+        pathData = `M 348 88 V 114 H 272 V 192 H 172`;
       } else if (Math.abs(y1 - y2) < 10) {
         pathData = `M ${x1} ${y1} V ${y1 - 16} H ${x2} V ${y2}`;
       } else {
@@ -470,14 +470,14 @@ function evaluateStage1Connections(diagramId, connections) {
     ]);
   }
 
-  // 4. อินทรวิเชียรฉันท์ 11 (2 บท): 5 เส้นบังคับตามหลักฉันทลักษณ์เป๊ะ
+  // 4. อินทรวิเชียรฉันท์ 11 (2 บท): ยอมรับทั้งคำท้ายวรรค 2 (คำที่ 6) และคำที่ 5 (กันพลาดเวลาเทียบภาพเดิม)
   if (diagramId === "inthanawichian_11") {
     return verifyStrictRhymeGroups([
       [["i1_5"], ["i1_8"]],
-      [["i1_11"], ["i2_5"]],
+      [["i1_11", "i1_10"], ["i2_5"]],
       [["i2_11"], ["i3_11"]],
       [["i3_5"], ["i3_8"]],
-      [["i3_11"], ["i4_5"]]
+      [["i3_11", "i3_10"], ["i4_5"]]
     ]);
   }
 
