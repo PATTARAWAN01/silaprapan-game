@@ -1,265 +1,317 @@
 /**
- * stage3.js - ระบบการเล่นด่านที่ 3 (เรียงร้อยบทร้อยกรอง - รองรับทั้งการลากวาง Drag & Drop และการกดแตะสลับบรรทัดบนมือถือ Tap-to-Swap)
+ * stage3.js - ด่านที่ 3 (ด่านสุดท้าย): จารึกคำประพันธ์ลงผลึก (สุ่มโจทย์ & แต่งคำประพันธ์ส่งครูตรวจ 1,200 คะแนน)
+ * เมื่อกดส่งงานครั้งแรก -> เข้าสู่แบบทดสอบหลังเรียน (7 นาที 30 วินาที) ทันที!
+ * รองรับ: หมดเวลาพัก 10 วิแล้วพิมพ์ต่อจากข้อความเดิม, และโหมดฝึกแต่งทบทวนไม่ทับงานที่ส่งครูแล้ว
  */
 
-let stage3CurrentIndex = 0;
-let stage3Score = 0;
-let stage3UserOrder = [];
-let stage3SelectedIdx = null; // สำหรับโหมดกดแตะเลือกย้ายบนมือถือ
+let stage3SelectedTopic = null;
+let stage3SelectedVerseType = null;
+let stage3HasSpun = false;
+let stage3DraftText = "";
+let stage3IsReviewMode = false;
 
-function initStage3() {
-  stage3CurrentIndex = 0;
-  stage3Score = gameState.student.stageScores?.stage3 || 0;
-  stage3UserOrder = [];
-  stage3SelectedIdx = null;
+function initStage3(options = {}) {
+  const { resume = false, reviewMode = false } = options;
+  stage3IsReviewMode = Boolean(reviewMode);
+  const student = gameState.student;
 
-  startStageTimer(480, () => {
-    deductScore(200);
-    showCenteredResultPopup("⏰ หมดเวลาทำภารกิจ!", "หมดเวลาทำภารกิจด่านที่ 3 แล้วครับ! หัก 200 คะแนน และให้คุณเริ่มทำภารกิจต่อ", "warning", () => {
-      initStage3();
-    });
-  });
-
-  renderStage3Task();
-}
-
-function renderStage3Task(isReadOnly = false) {
-  const container = document.getElementById("stage3Container");
-  if (!container) return;
-
-  const totalTasks = STAGE3_REORDER_TASKS.length;
-  if (stage3CurrentIndex >= totalTasks && !isReadOnly) {
-    finishStage3();
-    return;
-  }
-
-  const task = STAGE3_REORDER_TASKS[stage3CurrentIndex] || STAGE3_REORDER_TASKS[0];
-
-  if (isReadOnly) {
-    stage3UserOrder = task.correctOrder.map(id => task.shuffledLines.find(l => l.id === id)).filter(Boolean);
+  if (stage3IsReviewMode) {
+    if (!resume) {
+      stage3SelectedTopic = null;
+      stage3SelectedVerseType = null;
+      stage3HasSpun = false;
+      stage3DraftText = "";
+    }
   } else {
-    if (stage3UserOrder.length === 0 || stage3UserOrder.length !== task.shuffledLines.length) {
-      stage3UserOrder = [...task.shuffledLines];
+    const savedSub = student.stage3Submission;
+    const savedProg = student.stageProgress?.stage3;
+    if (savedSub && savedSub.topic) {
+      stage3SelectedTopic = savedSub.topic;
+      stage3SelectedVerseType = savedSub.verseType;
+      stage3HasSpun = true;
+      stage3DraftText = savedSub.submitted ? (savedSub.poemText || "") : (savedProg?.draftText || savedSub.poemText || "");
+    } else if (savedProg && savedProg.topic) {
+      stage3SelectedTopic = savedProg.topic;
+      stage3SelectedVerseType = savedProg.verseType;
+      stage3HasSpun = true;
+      stage3DraftText = savedProg.draftText || "";
+    } else {
+      stage3SelectedTopic = null;
+      stage3SelectedVerseType = null;
+      stage3HasSpun = false;
+      stage3DraftText = "";
     }
   }
 
-  stage3SelectedIdx = null;
+  gameState.activeStageNum = 3;
+  gameState.activeStageReviewMode = stage3IsReviewMode;
+
+  const isOfficiallySubmitted = !stage3IsReviewMode && student.stage3Submission?.submitted;
+  if (!isOfficiallySubmitted) {
+    startStageTimer(720, () => {
+      // บันทึกข้อความที่พิมพ์ค้างไว้ก่อนเข้าหน้าพัก 10 วิ แล้วกลับมาพิมพ์ต่อจุดเดิม
+      saveStage3Draft();
+      triggerStageTimeoutCooldown(3, stage3IsReviewMode);
+    });
+  } else {
+    stopStageTimer();
+  }
+
+  renderStage3Screen();
+}
+
+function saveStage3Draft() {
+  const input = document.getElementById("s3TextInput");
+  if (input) {
+    stage3DraftText = input.value;
+  }
+  if (!stage3IsReviewMode && gameState.student && !gameState.student.stage3Submission?.submitted) {
+    if (!gameState.student.stageProgress) gameState.student.stageProgress = {};
+    gameState.student.stageProgress.stage3 = {
+      topic: stage3SelectedTopic,
+      verseType: stage3SelectedVerseType,
+      draftText: stage3DraftText
+    };
+    saveStudentData(gameState.student);
+  }
+}
+
+function renderStage3Screen(isReadOnly = false) {
+  const container = document.getElementById("stage3Container");
+  if (!container) return;
+
+  const student = gameState.student;
+  const isSubmitted = !stage3IsReviewMode && (isReadOnly || Boolean(student.stage3Submission?.submitted));
+  const displayTopic = isReadOnly ? (student.stage3Submission?.topic || "-") : stage3SelectedTopic;
+  const displayVerse = isReadOnly ? (student.stage3Submission?.verseType || "-") : stage3SelectedVerseType;
+  const displayPoem = isReadOnly ? (student.stage3Submission?.poemText || "") : stage3DraftText;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-8 shadow-2xl border-2 border-rose-400 max-w-4xl mx-auto transition-all">
-      <!-- Progress & Header -->
-      <div class="flex justify-between items-center mb-3">
-        <div>
-          <span class="bg-rose-100 text-rose-900 font-extrabold px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">
-            ข้อที่ ${stage3CurrentIndex + 1} / ${totalTasks} (${task.type})
-          </span>
-          <h3 class="text-lg md:text-xl font-extrabold text-rose-950 mt-1">${task.title}</h3>
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-purple-300 max-w-3xl mx-auto transition-all">
+      ${stage3IsReviewMode ? `
+        <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
+          <i class="fas fa-redo-alt text-indigo-600"></i>
+          <span>โหมดฝึกแต่งทบทวน — คุณสามารถสุ่มโจทย์และฝึกแต่งเพิ่มเติมได้อย่างอิสระ โดยไม่ทับงานที่ส่งคุณครูไปแล้ว</span>
         </div>
-        <span class="text-rose-900 font-bold text-xs md:text-sm bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
-          <i class="fas fa-coins text-amber-500 mr-1"></i>คะแนนด่านนี้: <span id="s3ScoreText">${stage3Score}</span>
+      ` : ""}
+
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <span class="bg-purple-100 text-purple-900 font-extrabold px-4 py-1.5 rounded-full text-xs md:text-sm">
+          ด่านที่ 3 (ด่านสุดท้าย): จารึกคำประพันธ์ลงผลึก
+        </span>
+        <span class="text-purple-800 font-bold text-xs md:text-sm">
+          <i class="fas fa-award text-amber-500 mr-1"></i>คะแนนจากครู:
+          <span id="s3ScoreText">${student.stage3Submission?.graded ? (student.stageScores?.stage3 || 0).toLocaleString() + " / 1,200" : "รอตรวจ (เต็ม 1,200)"}</span>
         </span>
       </div>
 
-      <p class="text-gray-600 text-xs md:text-sm mb-4">
-        ${isReadOnly ? '👁️ <strong>โหมดดูเฉลยทบทวนผลคะแนน</strong> (แสดงการเรียงลำดับบทประพันธ์ที่ถูกต้อง)' : '<i class="fas fa-hand-pointer text-rose-600 mr-1"></i>' + 'ลากสลับตำแหน่ง หรือ <strong>กดแตะบรรทัดแรกแล้วกดแตะอีกบรรทัดเพื่อสลับตำแหน่ง (สำหรับมือถือ)</strong>'}
-      </p>
-
-      <!-- Reorder List Container -->
-      <div id="stage3SortableList" class="space-y-2.5 mb-6">
-        ${stage3UserOrder.map((item, idx) => `
-          <div 
-            id="s3_item_${idx}"
-            draggable="${!isReadOnly}"
-            ondragstart="handleStage3DragStart(event, ${idx})"
-            ondragover="handleStage3DragOver(event)"
-            ondrop="handleStage3Drop(event, ${idx})"
-            onclick="${isReadOnly ? '' : `handleStage3ItemClick(${idx})`}"
-            class="p-3.5 md:p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 select-none ${isReadOnly ? 'bg-amber-50/60 border-amber-300 text-gray-800' : 'bg-white hover:bg-rose-50/50 border-rose-200 cursor-pointer shadow-sm active:scale-[0.99]'}">
-            
-            <div class="flex items-center gap-3 flex-1">
-              <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-900 font-extrabold text-xs flex items-center justify-center shadow-inner shrink-0">
-                ${idx + 1}
-              </span>
-              <span class="text-sm md:text-base font-bold text-gray-800 leading-relaxed">${item.text}</span>
-            </div>
-
-            ${!isReadOnly ? `
-              <div class="flex items-center gap-1 text-gray-400">
-                <button type="button" onclick="event.stopPropagation(); moveStage3Item(${idx}, -1)" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-all ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">
-                  <i class="fas fa-chevron-up"></i>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); moveStage3Item(${idx}, 1)" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-all ${idx === stage3UserOrder.length - 1 ? 'opacity-30 pointer-events-none' : ''}">
-                  <i class="fas fa-chevron-down"></i>
-                </button>
-                <i class="fas fa-grip-vertical text-rose-300 ml-1"></i>
-              </div>
-            ` : ''}
-          </div>
-        `).join('')}
+      <!-- Story Banner -->
+      <div class="bg-gradient-to-r from-purple-800 to-indigo-900 text-white rounded-2xl p-5 mb-6 shadow-lg border border-purple-400">
+        <h3 class="text-lg font-bold text-amber-300 mb-1"><i class="fas fa-gem mr-2"></i>ภารกิจหลอมรวมศิลาลงผลึก</h3>
+        <p class="text-xs text-purple-100 leading-relaxed">
+          กดปุ่มสุ่มโจทย์เพื่อรับ "เนื้อเรื่อง" และ "ประเภทคำประพันธ์" จากนั้นแต่งบทประพันธ์แล้วกดส่งเข้าสู่ระบบ
+          ${!stage3IsReviewMode ? " <strong>(เมื่อกดส่งเรียบร้อยแล้ว จะเข้าสู่แบบทดสอบหลังเรียน 7 นาที 30 วินาทีทันที!)</strong>" : ""}
+        </p>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="flex flex-wrap justify-between items-center gap-3">
-        ${isReadOnly ? `
-          <div class="flex gap-2">
-            ${stage3CurrentIndex > 0 ? `
-              <button onclick="stage3CurrentIndex--; renderStage3Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">
-                <i class="fas fa-chevron-left"></i> ข้อก่อนหน้า
-              </button>
-            ` : ''}
-            ${stage3CurrentIndex < totalTasks - 1 ? `
-              <button onclick="stage3CurrentIndex++; renderStage3Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white">
-                ข้อถัดไป <i class="fas fa-chevron-right"></i>
-              </button>
-            ` : ''}
-          </div>
-          <button 
-            onclick="renderStageSelectionHub()" 
-            class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-md transition-all">
-            กลับสู่แผนที่ด่าน <i class="fas fa-map-marked-alt ml-1"></i>
-          </button>
-        ` : `
-          <div class="flex gap-2">
-            <button 
-              onclick="shuffleStage3Items()" 
-              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all flex items-center gap-1 cursor-pointer shadow-sm">
-              <i class="fas fa-random"></i> สลับตำแหน่งใหม่
-            </button>
-            <button 
-              onclick="openKnowledgePopup()" 
-              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 transition-all flex items-center gap-1 cursor-pointer shadow-sm">
-              <i class="fas fa-lightbulb text-amber-500"></i> เปิดคลังความรู้ (-100 คะแนน)
-            </button>
+      <!-- Spinner Section -->
+      <div class="bg-purple-50/80 rounded-2xl p-5 border-2 border-dashed border-purple-300 mb-6 text-center">
+        <h4 class="text-xs font-bold text-purple-900 uppercase tracking-wider mb-3">โจทย์คำประพันธ์ที่คุณได้รับ:</h4>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm">
+            <span class="text-xs text-purple-600 font-bold block mb-1">📌 เนื้อเรื่อง / หัวข้อ</span>
+            <span id="s3TopicText" class="text-base font-extrabold text-purple-950">
+              ${displayTopic || "--- ยังไม่ได้สุ่มโจทย์ ---"}
+            </span>
           </div>
 
+          <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-sm">
+            <span class="text-xs text-purple-600 font-bold block mb-1">📜 ประเภทคำประพันธ์</span>
+            <span id="s3VerseTypeText" class="text-base font-extrabold text-purple-950">
+              ${displayVerse || "--- ยังไม่ได้สุ่มโจทย์ ---"}
+            </span>
+          </div>
+        </div>
+
+        ${!isSubmitted ? `
           <button 
-            onclick="submitStage3Answer()" 
-            class="bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer">
-            ตรวจคำตอบ <i class="fas fa-check"></i>
+            id="s3SpinBtn"
+            type="button"
+            onclick="spinStage3Prompt()" 
+            class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-amber-950 font-extrabold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 mx-auto active:scale-95 cursor-pointer">
+            <i class="fas fa-sync-alt"></i> ${stage3HasSpun ? "สุ่มโจทย์ใหม่" : "กดสุ่มโจทย์คำประพันธ์"}
           </button>
+        ` : ""}
+      </div>
+
+      <!-- Composition Textarea Form -->
+      <div class="mb-6">
+        <label class="block font-bold text-purple-950 text-sm mb-2">
+          <i class="fas fa-edit text-purple-600 mr-1"></i>พิมพ์แต่งคำประพันธ์ของคุณที่นี่:
+        </label>
+        <textarea 
+          id="s3TextInput"
+          rows="6"
+          oninput="saveStage3Draft()"
+          ${isSubmitted ? "disabled" : ""}
+          placeholder="พิมพ์คำประพันธ์ที่แต่งขึ้นตามหัวข้อและประเภทที่ได้รับสุ่ม..."
+          class="w-full p-4 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-300 font-medium text-gray-800 transition-all text-base leading-relaxed resize-y ${isSubmitted ? "bg-gray-100 cursor-not-allowed" : "bg-white"}">${displayPoem}</textarea>
+      </div>
+
+      <!-- Submitted Status Card -->
+      ${isSubmitted ? `
+        <div class="p-4 bg-emerald-50 border-2 border-emerald-300 rounded-xl mb-6 flex items-center gap-3 text-emerald-900">
+          <i class="fas fa-check-circle text-2xl text-emerald-600"></i>
+          <div>
+            <strong class="block font-bold">ส่งบทประพันธ์เข้าสู่ระบบเรียบร้อยแล้ว!</strong>
+            <span class="text-xs text-emerald-700">สถานะ: ${student.stage3Submission?.graded ? "✅ ตรวจคะแนนแล้ว (" + (student.stageScores?.stage3 || 0) + "/1,200 คะแนน)" : "⏳ กำลังรอคุณครูเข้ามาตรวจให้คะแนนในระบบหลังบ้าน"}</span>
+          </div>
+        </div>
+      ` : ""}
+
+      <!-- Footer Buttons -->
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+        ${!isSubmitted ? `
+          <button 
+            type="button"
+            onclick="openKnowledgePopup(${stage3IsReviewMode})" 
+            class="text-purple-700 hover:text-purple-900 font-bold text-xs md:text-sm bg-purple-50 border border-purple-300 hover:bg-purple-100 px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 cursor-pointer">
+            <i class="fas fa-lightbulb text-amber-500"></i> เปิดคลังความรู้ ${stage3IsReviewMode ? "(ฟรีในโหมดทบทวน)" : "(-100 คะแนน)"}
+          </button>
+
+          <button 
+            type="button"
+            onclick="submitStage3Composition()" 
+            class="bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 text-white font-extrabold px-7 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer">
+            ${stage3IsReviewMode ? "จบการฝึกแต่งทบทวน" : "ส่งจารึกและทำแบบทดสอบหลังเรียน"} <i class="fas fa-paper-plane"></i>
+          </button>
+        ` : `
+          <button 
+            type="button"
+            onclick="renderStageSelectionHub()" 
+            class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer">
+            กลับสู่แผนที่ด่าน <i class="fas fa-map-marked-alt ml-1"></i>
+          </button>
+          ${!student.postTest?.completed ? `
+            <button 
+              type="button"
+              onclick="startPrePostTest('post')" 
+              class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold px-7 py-3 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2">
+              ทำแบบทดสอบหลังเรียนทันที <i class="fas fa-graduation-cap"></i>
+            </button>
+          ` : `
+            <button 
+              type="button"
+              onclick="switchScreen('dashboard')" 
+              class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold px-7 py-3 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2">
+              ไปที่ Dashboard สรุปผล <i class="fas fa-trophy"></i>
+            </button>
+          `}
         `}
       </div>
     </div>
   `;
 }
 
-// โหมดกดแตะสลับบรรทัดสำหรับมือถือ (Tap-to-Swap Mobile UX)
-function handleStage3ItemClick(targetIdx) {
-  if (stage3SelectedIdx === null) {
-    stage3SelectedIdx = targetIdx;
-    highlightStage3Item(targetIdx, true);
-    showToast("📍 เลือกบรรทัดแล้ว แตะอีกบรรทัดที่ต้องการสลับตำแหน่ง", "info");
-  } else {
-    if (stage3SelectedIdx !== targetIdx) {
-      // สลับตำแหน่งระหว่างบรรทัด
-      const temp = stage3UserOrder[stage3SelectedIdx];
-      stage3UserOrder[stage3SelectedIdx] = stage3UserOrder[targetIdx];
-      stage3UserOrder[targetIdx] = temp;
-      showToast("🔄 สลับตำแหน่งบรรทัดเรียบร้อยแล้ว", "success");
+function spinStage3Prompt() {
+  const spinBtn = document.getElementById("s3SpinBtn");
+  if (spinBtn) {
+    spinBtn.disabled = true;
+    spinBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> กำลังหมุนสุ่มโจทย์...`;
+  }
+
+  setTimeout(() => {
+    const randomTopic = STAGE3_TOPICS[Math.floor(Math.random() * STAGE3_TOPICS.length)];
+    const randomVerse = STAGE3_VERSE_TYPES[Math.floor(Math.random() * STAGE3_VERSE_TYPES.length)];
+
+    stage3SelectedTopic = randomTopic;
+    stage3SelectedVerseType = randomVerse;
+    stage3HasSpun = true;
+
+    if (!stage3IsReviewMode && gameState.student) {
+      if (!gameState.student.stage3Submission) gameState.student.stage3Submission = {};
+      gameState.student.stage3Submission.topic = randomTopic;
+      gameState.student.stage3Submission.verseType = randomVerse;
+      gameState.student.stage3Submission.submitted = false;
+      saveStage3Draft();
     }
-    stage3SelectedIdx = null;
-    renderStage3Task();
-  }
+
+    renderStage3Screen(false);
+    showToast("🎉 สุ่มโจทย์สำเร็จ! อ่านหัวข้อและแต่งคำประพันธ์ได้เลย", "success");
+  }, 700);
 }
 
-function highlightStage3Item(idx, isSelected) {
-  const el = document.getElementById(`s3_item_${idx}`);
-  if (el) {
-    if (isSelected) {
-      el.classList.add("border-amber-500", "bg-amber-50", "ring-2", "ring-amber-300");
-    } else {
-      el.classList.remove("border-amber-500", "bg-amber-50", "ring-2", "ring-amber-300");
-    }
-  }
-}
-
-function moveStage3Item(idx, direction) {
-  const targetIdx = idx + direction;
-  if (targetIdx < 0 || targetIdx >= stage3UserOrder.length) return;
-
-  const temp = stage3UserOrder[idx];
-  stage3UserOrder[idx] = stage3UserOrder[targetIdx];
-  stage3UserOrder[targetIdx] = temp;
-
-  renderStage3Task();
-}
-
-let stage3DraggedIdx = null;
-
-function handleStage3DragStart(e, idx) {
-  stage3DraggedIdx = idx;
-  e.dataTransfer.effectAllowed = "move";
-}
-
-function handleStage3DragOver(e) {
-  e.preventDefault();
-  e.dataTransfer.dropEffect = "move";
-}
-
-function handleStage3Drop(e, targetIdx) {
-  e.preventDefault();
-  if (stage3DraggedIdx === null || stage3DraggedIdx === targetIdx) return;
-
-  const temp = stage3UserOrder[stage3DraggedIdx];
-  stage3UserOrder[stage3DraggedIdx] = stage3UserOrder[targetIdx];
-  stage3UserOrder[targetIdx] = temp;
-
-  stage3DraggedIdx = null;
-  renderStage3Task();
-}
-
-function shuffleStage3Items() {
-  const task = STAGE3_REORDER_TASKS[stage3CurrentIndex];
-  if (!task) return;
-  
-  stage3UserOrder = [...task.shuffledLines].sort(() => Math.random() - 0.5);
-  renderStage3Task();
-  showToast("🔀 สลับตำแหน่งข้อความเรียบร้อยแล้ว", "info");
-}
-
-function submitStage3Answer() {
-  const task = STAGE3_REORDER_TASKS[stage3CurrentIndex];
-  const userOrderIds = stage3UserOrder.map(l => l.id);
-
-  let isCorrect = true;
-  for (let i = 0; i < task.correctOrder.length; i++) {
-    if (userOrderIds[i] !== task.correctOrder[i]) {
-      isCorrect = false;
-      break;
-    }
+function submitStage3Composition() {
+  if (!stage3HasSpun) {
+    showToast("⚠️ กรุณากดปุ่มสุ่มโจทย์ก่อนแต่งคำประพันธ์ครับ", "warning");
+    return;
   }
 
-  if (isCorrect) {
-    stage3Score += 400;
-    addScore(400);
+  const textInput = document.getElementById("s3TextInput");
+  const poemText = textInput ? textInput.value.trim() : "";
 
-    showCenteredResultPopup("✨ ถูกต้องสมบูรณ์!", "คุณเรียงลำดับวรรคคำประพันธ์ได้ถูกต้องตามฉันทลักษณ์! ได้รับ +400 คะแนน", "success", () => {
-      stage3CurrentIndex++;
-      if (!gameState.student.stageScores) gameState.student.stageScores = {};
-      gameState.student.stageScores.stage3 = stage3Score;
-      saveStudentData(gameState.student);
-      renderStage3Task();
-    });
-  } else {
-    decrementHeart();
-    showCenteredResultPopup("❌ การเรียงลำดับยังไม่ถูกต้อง!", "การเรียงลำดับบทประพันธ์ยังไม่ถูกต้องตามเนื้อหา หัก 1 หัวใจ ลองตรวจสอบและสลับตำแหน่งใหม่อีกครั้งครับ!", "error");
+  if (!poemText) {
+    showToast("⚠️ กรุณาพิมพ์แต่งคำประพันธ์ก่อนกดส่งครับ", "warning");
+    return;
   }
-}
 
-function finishStage3() {
+  if (stage3IsReviewMode) {
+    stopStageTimer();
+    showCenteredResultPopup(
+      "🔄 ฝึกแต่งคำประพันธ์ทบทวนสำเร็จ!",
+      "เยี่ยมมากครับ! นี่คือโหมดฝึกแต่งทบทวน ผลงานทางการที่คุณส่งให้คุณครูตรวจครั้งแรกยังคงถูกเก็บไว้เหมือนเดิมครับ",
+      "success",
+      () => {
+        switchScreen("game");
+      }
+    );
+    return;
+  }
+
+  // บันทึกผลงานทางการครั้งแรก
+  gameState.student.stage3Submission = {
+    topic: stage3SelectedTopic,
+    verseType: stage3SelectedVerseType,
+    poemText: poemText,
+    submitted: true,
+    submitTime: new Date().toISOString(),
+    graded: false
+  };
+
+  if (!gameState.student.stageScores) gameState.student.stageScores = {};
+  if (gameState.student.stageScores.stage3 === undefined) {
+    gameState.student.stageScores.stage3 = 0;
+  }
+
+  if (!gameState.student.tablets) gameState.student.tablets = [false, false, false];
+  gameState.student.tablets[2] = true;
+  gameState.student.currentStage = 4;
+
+  // โบนัสหัวใจเหลือครั้งแรก
+  if (!gameState.student.heartBonusAdded) {
+    const bonus = (gameState.student.hearts ?? 10) * 100;
+    gameState.student.score = (gameState.student.score || 0) + bonus;
+    gameState.student.heartBonusAdded = true;
+    showToast(`💖 ได้รับโบนัสหัวใจเหลือ (${gameState.student.hearts ?? 10} ดวง x 100) +${bonus} คะแนน!`, "success");
+  }
+
+  saveStudentData(gameState.student);
+  logAccessEvent("STAGE_COMPLETE", gameState.student, {
+    stage: 3,
+    topic: stage3SelectedTopic,
+    verseType: stage3SelectedVerseType
+  });
+  updateTabletBadgesUI();
   stopStageTimer();
 
-  if (!gameState.student.tablets) gameState.student.tablets = [false, false, false, false];
-  gameState.student.tablets[2] = true;
-  gameState.student.currentStage = Math.max(gameState.student.currentStage || 1, 4);
-  saveStudentData(gameState.student);
-
-  updateTabletBadgesUI();
-
-  showStageCompleteModal(
-    "3",
-    "ศิลาแห่งฉันทลักษณ์ (ชิ้นที่ 3)",
-    stage3Score,
-    "ยอดเยี่ยมมาก! คุณเรียงร้อยบทประพันธ์ถูกต้องทุกข้อ ได้รับชิ้นส่วนศิลาชิ้นที่ 3 พร้อมปลดล็อกสู่ด่านที่ 4 สร้างสรรค์กวีนิพนธ์!"
+  // พาเข้าสู่แบบทดสอบหลังเรียน (7 นาที 30 วินาที) ทันที!
+  showCenteredResultPopup(
+    "💎 ส่งคำประพันธ์ครบทั้ง 3 ด่านสำเร็จ!",
+    "ส่งบทประพันธ์ให้คุณครูตรวจเรียบร้อยแล้ว! ขั้นตอนสุดท้ายคือการทำ 'แบบทดสอบหลังเรียน' จำนวน 15 ข้อ (เวลา 7 นาที 30 วินาที) กดตกลงเพื่อเริ่มทำแบบทดสอบหลังเรียนทันทีครับ",
+    "success",
+    () => {
+      startPrePostTest("post");
+    }
   );
 }

@@ -1,32 +1,130 @@
 /**
- * app.js - ตัวจัดการระบบหลัก (Light Mode Glassmorphism Theme, Read-Only Review for Passed Stages, Timers, Hearts, Rest 10s)
+ * app.js - ตัวจัดการระบบหลัก (ล็อกอินด้วยเลขประจำตัวแยกปีการศึกษา, Pre/Post Test 7:30, 3 ด่าน, หมดเวลา/หัวใจหมดพัก 10 วิแล้วเล่นต่อจุดเดิม, โหมดทบทวนยึดสถิติครั้งแรก)
  */
 
 const gameState = {
-  currentScreen: "register",
+  currentScreen: "login",
   student: null,
   stageTimer: null,
   stageTimerRemaining: 0,
+  stageTimerElementId: "gameTimerDisplay",
   restTimer: null,
-  restTimerRemaining: 0
+  restTimerRemaining: 0,
+  activeStageNum: null,
+  activeStageReviewMode: false,
+  dashboardRoomFilter: "ALL"
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  const savedStudent = getCurrentStudentLocal();
-  if (savedStudent && savedStudent.studentId) {
-    gameState.student = savedStudent;
-    switchScreen("knowledge");
+document.addEventListener("DOMContentLoaded", async () => {
+  renderKnowledgeHubTabs();
+
+  // โหลดปีการศึกษาที่เปิดใช้งานจาก Firebase / LocalStorage
+  const settings = await fetchSystemSettings();
+  updateActiveYearUI(settings.activeAcademicYear);
+
+  // ตรวจสอบ Session ที่ล็อกอินค้างไว้ (ต้องตรงกับปีการศึกษาที่เปิดใช้งานอยู่)
+  const saved = getCurrentSessionLocal();
+  if (saved && saved.studentId && String(saved.academicYear) === String(settings.activeAcademicYear)) {
+    // ดึงข้อมูลล่าสุดจาก Firebase ถ้ามี
+    const latest = await fetchStudentProgress(settings.activeAcademicYear, saved.studentId);
+    gameState.student = normalizeStudentRecord(latest || saved, settings.activeAcademicYear);
+    saveCurrentSessionLocal(gameState.student);
+    routeAfterLogin(gameState.student);
   } else {
-    switchScreen("register");
+    switchScreen("login");
+  }
+});
+
+function updateActiveYearUI(year) {
+  const y = String(year || getActiveAcademicYear());
+  const navBadge = document.getElementById("navActiveYearBadge");
+  const loginBadge = document.getElementById("loginActiveYearText");
+  if (navBadge) navBadge.textContent = y;
+  if (loginBadge) loginBadge.textContent = y;
+}
+
+function normalizeStudentRecord(raw, year) {
+  return {
+    academicYear: String(raw.academicYear || year || getActiveAcademicYear()),
+    studentId: String(raw.studentId),
+    seatNo: raw.seatNo || "-",
+    prefix: raw.prefix || "",
+    fullName: raw.fullName || "",
+    grade: raw.grade || "ม.5",
+    room: String(raw.room ?? "1"),
+    preTest: raw.preTest || { completed: false, score: 0, total: 15, answers: [], completedAt: null },
+    postTest: raw.postTest || { completed: false, score: 0, total: 15, answers: [], completedAt: null },
+    hearts: raw.hearts !== undefined ? raw.hearts : 10,
+    score: raw.score || 0,
+    penaltyCount: raw.penaltyCount || 0,
+    timeoutCount: raw.timeoutCount || 0,
+    currentStage: raw.currentStage || 1,
+    tablets: Array.isArray(raw.tablets) && raw.tablets.length === 3 ? raw.tablets : [false, false, false],
+    stageScores: {
+      stage1: raw.stageScores?.stage1 || 0,
+      stage2: raw.stageScores?.stage2 || 0,
+      stage3: raw.stageScores?.stage3 || 0
+    },
+    stageProgress: raw.stageProgress || {
+      stage1: { currentIndex: 0, score: 0 },
+      stage2: { currentIndex: 0, score: 0 },
+      stage3: { topic: null, verseType: null, draftText: "" }
+    },
+    stage3Submission: raw.stage3Submission || null,
+    heartBonusAdded: Boolean(raw.heartBonusAdded),
+    gameCompleted: Boolean(raw.gameCompleted),
+    createdTime: raw.createdTime || new Date().toISOString(),
+    lastUpdated: raw.lastUpdated || new Date().toISOString()
+  };
+}
+
+function handleBrandClick() {
+  if (!gameState.student) {
+    switchScreen("login");
+  } else {
+    navigateWithGuard("knowledge");
+  }
+}
+
+function navigateWithGuard(targetScreen) {
+  const student = gameState.student;
+  if (!student) {
+    showToast("🔑 กรุณาเข้าสู่ระบบด้วยเลขประจำตัวนักเรียนก่อนครับ", "warning");
+    switchScreen("login");
+    return;
   }
 
-  renderKnowledgeHubTabs();
-});
+  // บังคับทำแบบทดสอบก่อนเรียนให้จบก่อน
+  if (!student.preTest?.completed) {
+    showToast("📝 กรุณาทำแบบทดสอบก่อนเรียน (7 นาที 30 วินาที) ให้เสร็จสิ้นก่อนเข้าสู่บทเรียนครับ", "warning");
+    if (gameState.currentScreen !== "test") {
+      startPrePostTest("pre");
+    }
+    return;
+  }
+
+  // หากส่งด่านที่ 3 แล้วแต่ยังไม่ทำแบบทดสอบหลังเรียน ให้บังคับทำหลังเรียนก่อน
+  if (student.stage3Submission?.submitted && !student.postTest?.completed) {
+    showToast("🎓 กรุณาทำแบบทดสอบหลังเรียน (7 นาที 30 วินาที) ให้เสร็จสิ้นก่อนครับ", "warning");
+    if (gameState.currentScreen !== "test") {
+      startPrePostTest("post");
+    }
+    return;
+  }
+
+  if (gameState.currentScreen === "test" && typeof testIsActive !== "undefined" && testIsActive) {
+    showToast("⏳ กำลังทำแบบทดสอบอยู่ กรุณาทำแบบทดสอบให้เสร็จสิ้นก่อนครับ", "warning");
+    return;
+  }
+
+  stopStageTimer();
+  switchScreen(targetScreen);
+}
 
 function switchScreen(screenName) {
   gameState.currentScreen = screenName;
 
-  const screens = ["registerScreen", "knowledgeScreen", "gameScreen", "dashboardScreen", "adminScreen", "restScreen"];
+  const screens = ["loginScreen", "testScreen", "knowledgeScreen", "gameScreen", "dashboardScreen", "adminScreen", "restScreen"];
   screens.forEach(s => {
     const el = document.getElementById(s);
     if (el) el.classList.add("hidden");
@@ -42,6 +140,7 @@ function switchScreen(screenName) {
   } else if (screenName === "dashboard") {
     renderDashboard();
   } else if (screenName === "admin") {
+    stopStageTimer();
     initAdminPanel();
   }
 }
@@ -53,10 +152,19 @@ function updateNavHeaderUI() {
     if (navUser) {
       navUser.classList.remove("hidden");
       navUser.innerHTML = `
-        <div class="flex items-center gap-3 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-amber-300 shadow-md text-xs md:text-sm font-bold">
-          <span class="text-amber-950"><i class="fas fa-user-circle text-amber-600 mr-1"></i>${student.fullName}</span>
+        <div class="flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-amber-300 shadow-md text-xs font-bold">
+          <span class="text-amber-950">
+            <i class="fas fa-user-circle text-amber-600 mr-1"></i>${student.prefix}${student.fullName}
+            <span class="text-[10px] text-gray-500 font-semibold">(${student.grade}/${student.room})</span>
+          </span>
           <span class="text-red-500 font-extrabold"><i class="fas fa-heart"></i> ${student.hearts ?? 10}</span>
-          <span class="text-amber-800 bg-amber-100 px-3 py-1 rounded-full"><i class="fas fa-coins text-amber-500 mr-1"></i>${(student.score || 0).toLocaleString()}</span>
+          <span class="text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full"><i class="fas fa-coins text-amber-500 mr-1"></i>${(student.score || 0).toLocaleString()}</span>
+          <button
+            onclick="handleStudentLogout()"
+            title="ออกจากระบบ"
+            class="ml-1 text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded-full transition-all cursor-pointer border border-rose-200">
+            <i class="fas fa-sign-out-alt"></i> ออก
+          </button>
         </div>
       `;
     }
@@ -68,107 +176,183 @@ function updateNavHeaderUI() {
 }
 
 function updateTabletBadgesUI() {
-  const tablets = gameState.student?.tablets || [false, false, false, false];
+  const tablets = gameState.student?.tablets || [false, false, false];
   const container = document.getElementById("navTabletBadges");
   if (!container) return;
 
-  const names = ["กาพย์", "โคลง", "กลอน", "ฉันท์"];
-  const colors = ["emerald", "indigo", "rose", "purple"];
+  const names = ["ผังฉันทลักษณ์", "เรียงร้อยบทร้อยกรอง", "จารึกคำประพันธ์"];
+  const colors = ["emerald", "indigo", "purple"];
 
   container.innerHTML = tablets.map((has, idx) => `
     <div 
-      title="ศิลาชิ้นที่ ${idx+1}: ${names[idx]}" 
-      class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold transition-all shadow-md ${has ? `bg-${colors[idx]}-500 text-white ring-2 ring-amber-300 scale-110` : 'bg-gray-200 text-gray-400 opacity-50'}">
-      <i class="fas ${has ? 'fa-gem animate-pulse' : 'fa-lock'}"></i>
+      title="ศิลาชิ้นที่ ${idx + 1}: ${names[idx]}" 
+      class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold transition-all shadow-md ${has ? `bg-${colors[idx]}-500 text-white ring-2 ring-amber-300 scale-105` : "bg-gray-200 text-gray-400 opacity-50"}">
+      <i class="fas ${has ? "fa-gem animate-pulse" : "fa-lock"}"></i>
     </div>
-  `).join('');
+  `).join("");
 }
 
-function handleRegistrationSubmit(e) {
+// =========================================================================
+// ระบบเข้าสู่ระบบด้วยเลขประจำตัวนักเรียน (ดึงชื่อ-สกุล ห้อง จากรายชื่อปีการศึกษาปัจจุบัน)
+// =========================================================================
+
+async function handleStudentLoginSubmit(e) {
   e.preventDefault();
-  
-  const studentId = document.getElementById("regStudentId").value.trim();
-  const prefix = document.getElementById("regPrefix").value;
-  const fullName = document.getElementById("regFullName").value.trim();
-  const grade = document.getElementById("regGrade").value;
-  const room = document.getElementById("regRoom").value;
+  const inputEl = document.getElementById("loginStudentId");
+  const errEl = document.getElementById("loginErrorMsg");
+  const btnEl = document.getElementById("loginSubmitBtn");
+  const studentId = (inputEl ? inputEl.value : "").trim();
 
-  if (!/^\d{5}$/.test(studentId)) {
-    showToast("⚠️ กรุณากรอกเลขประจำตัวนักเรียนเป็นตัวเลข 5 หลักเท่านั้นครับ (เช่น 12345)", "error");
+  if (errEl) {
+    errEl.classList.add("hidden");
+    errEl.textContent = "";
+  }
+
+  if (!/^\d{4,6}$/.test(studentId)) {
+    if (errEl) {
+      errEl.textContent = "⚠️ กรุณากรอกเลขประจำตัวนักเรียนเป็นตัวเลข 5 หลักครับ (เช่น 12830)";
+      errEl.classList.remove("hidden");
+    }
     return;
   }
 
-  if (!fullName) {
-    showToast("⚠️ กรุณากรอกชื่อ-นามสกุลด้วยครับ", "warning");
-    return;
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> กำลังตรวจสอบรายชื่อ...`;
   }
 
-  const newStudent = {
-    studentId,
-    prefix,
-    fullName,
-    grade,
-    room,
-    hearts: 10,
-    score: 0,
-    penaltyCount: 0,
-    currentStage: 1,
-    tablets: [false, false, false, false],
-    stageScores: { stage1: 0, stage2: 0, stage3: 0, stage4: 0 },
-    gameCompleted: false,
-    createdTime: new Date().toISOString()
-  };
+  try {
+    const settings = await fetchSystemSettings();
+    const activeYear = settings.activeAcademicYear || "2569";
+    updateActiveYearUI(activeYear);
 
-  gameState.student = newStudent;
-  saveStudentData(newStudent);
-  logAccessEvent("LOGIN", newStudent, { action: "ลงทะเบียนและเข้าสู่ระบบใหม่" });
+    const rosterEntry = await findStudentInRoster(activeYear, studentId);
+    if (!rosterEntry) {
+      if (errEl) {
+        errEl.textContent = `❌ ไม่พบเลขประจำตัว "${studentId}" ในรายชื่อนักเรียนปีการศึกษา ${activeYear} กรุณาตรวจสอบตัวเลขหรือติดต่อคุณครู`;
+        errEl.classList.remove("hidden");
+      }
+      return;
+    }
 
-  showToast(`🎉 ยินดีต้อนรับ ${prefix}${fullName}! ลงทะเบียนสำเร็จแล้ว`, "success");
-  switchScreen("knowledge");
+    // ดึงประวัติการเล่นเดิมของนักเรียนคนนี้ในปีการศึกษานี้ (ถ้าเคยเล่นไว้แล้ว)
+    const existingProgress = await fetchStudentProgress(activeYear, studentId);
+    const studentObj = normalizeStudentRecord({
+      ...(existingProgress || {}),
+      academicYear: activeYear,
+      studentId: rosterEntry.studentId,
+      seatNo: rosterEntry.seatNo,
+      prefix: rosterEntry.prefix,
+      fullName: rosterEntry.fullName,
+      grade: rosterEntry.grade,
+      room: rosterEntry.room
+    }, activeYear);
+
+    gameState.student = studentObj;
+    await saveStudentData(studentObj);
+    logAccessEvent("LOGIN", studentObj, {
+      action: existingProgress ? "เข้าสู่ระบบต่อเนื่อง" : "เข้าสู่ระบบครั้งแรก",
+      academicYear: activeYear
+    });
+
+    showToast(`🎉 ยินดีต้อนรับ ${studentObj.prefix}${studentObj.fullName} (ชั้น ${studentObj.grade}/${studentObj.room})`, "success");
+    routeAfterLogin(studentObj);
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = `เข้าสู่ระบบ <i class="fas fa-sign-in-alt"></i>`;
+    }
+  }
 }
+
+function routeAfterLogin(student) {
+  if (!student.preTest?.completed) {
+    startPrePostTest("pre");
+  } else if (student.stage3Submission?.submitted && !student.postTest?.completed) {
+    startPrePostTest("post");
+  } else {
+    switchScreen("knowledge");
+  }
+}
+
+function handleStudentLogout() {
+  if (gameState.currentScreen === "test" && typeof testIsActive !== "undefined" && testIsActive) {
+    if (!confirm("⚠️ คุณกำลังทำแบบทดสอบอยู่ หากออกจากระบบตอนนี้ข้อสอบรอบนี้จะยังไม่ถูกส่ง แน่ใจหรือไม่ครับ?")) {
+      return;
+    }
+    testIsActive = false;
+  }
+  stopStageTimer();
+  if (gameState.restTimer) clearInterval(gameState.restTimer);
+  gameState.student = null;
+  saveCurrentSessionLocal(null);
+  const inputEl = document.getElementById("loginStudentId");
+  if (inputEl) inputEl.value = "";
+  showToast("👋 ออกจากระบบเรียบร้อยแล้ว", "info");
+  switchScreen("login");
+}
+
+// =========================================================================
+// แผนที่ด่านทั้ง 3 ด่าน + โหมดเล่นทบทวน (ยึดสถิติครั้งแรก)
+// =========================================================================
 
 function renderStageSelectionHub() {
+  stopStageTimer();
   const student = gameState.student;
   if (!student) {
-    switchScreen("register");
+    switchScreen("login");
     return;
   }
 
-  if (student.hearts <= 0) {
-    startRestCooldown();
+  if (!student.preTest?.completed) {
+    startPrePostTest("pre");
+    return;
+  }
+
+  if (student.stage3Submission?.submitted && !student.postTest?.completed) {
+    startPrePostTest("post");
     return;
   }
 
   const stage = student.currentStage || 1;
   const stageScores = student.stageScores || {};
-
-  const completedCount = (student.tablets || []).filter(Boolean).length;
-  const progressPercent = Math.min(100, Math.round((completedCount / 4) * 100));
+  const tablets = student.tablets || [false, false, false];
+  const completedCount = tablets.filter(Boolean).length;
+  const progressPercent = Math.min(100, Math.round((completedCount / 3) * 100));
 
   const hubContainer = document.getElementById("stageSelectionHub");
   if (!hubContainer) return;
 
   hubContainer.innerHTML = `
     <div class="max-w-5xl mx-auto space-y-6 py-2">
-      <!-- Light Mode Glassmorphism Banner -->
-      <div class="relative bg-white/80 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl border-2 border-amber-300/80">
+      <!-- Banner -->
+      <div class="relative bg-white/85 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl border-2 border-amber-300/80">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider mb-1 shadow-sm">
-              <i class="fas fa-map-marked-alt text-amber-600"></i> แผนที่ภารกิจนักผจญภัย
+              <i class="fas fa-map-marked-alt text-amber-600"></i> แผนที่ภารกิจ 3 ด่าน (ปีการศึกษา ${student.academicYear})
             </div>
             <h2 class="text-2xl md:text-3xl font-black text-amber-950">
-              แผนที่ภารกิจสะสมชิ้นส่วนศิลา
+              แผนที่ภารกิจสะสมชิ้นส่วนศิลาประพันธ์
             </h2>
           </div>
 
-          <div class="flex items-center gap-3 bg-amber-50 px-5 py-2.5 rounded-2xl border border-amber-200 shadow-sm">
-            <span class="text-xs text-amber-900 font-bold block">ความก้าวหน้า:</span>
-            <span class="text-2xl font-black text-amber-600 font-mono">${progressPercent}%</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-200 text-center">
+              <span class="text-[11px] text-indigo-700 font-bold block">ก่อนเรียน</span>
+              <span class="text-lg font-black text-indigo-900 font-mono">${student.preTest?.score ?? 0}/15</span>
+            </div>
+            <div class="bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-200 text-center">
+              <span class="text-[11px] text-emerald-700 font-bold block">หลังเรียน</span>
+              <span class="text-lg font-black text-emerald-900 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "รอทำหลังด่าน 3"}</span>
+            </div>
+            <div class="bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200 text-center">
+              <span class="text-[11px] text-amber-900 font-bold block">ความก้าวหน้า</span>
+              <span class="text-lg font-black text-amber-600 font-mono">${progressPercent}%</span>
+            </div>
           </div>
         </div>
 
-        <!-- Progress Bar -->
         <div class="w-full bg-amber-100 h-4 rounded-full p-0.5 border border-amber-300 shadow-inner mb-3 overflow-hidden">
           <div 
             class="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 h-full rounded-full transition-all duration-700 shadow-md" 
@@ -176,125 +360,100 @@ function renderStageSelectionHub() {
         </div>
 
         <p class="text-xs text-gray-600">
-          สะสมชิ้นส่วนศิลาประพันธ์แล้ว: <strong class="text-amber-900 font-bold">${completedCount} / 4 ชิ้น</strong> (ด่านที่ผ่านภารกิจแล้วสามารถคลิกเข้าดูข้อสอบและคำตอบเฉลยทบทวนได้)
+          สะสมชิ้นส่วนศิลาประพันธ์แล้ว: <strong class="text-amber-900 font-bold">${completedCount} / 3 ชิ้น</strong>
+          (ด่านที่ผ่านแล้วสามารถกดเข้ามา <strong>เล่นทบทวนซ้ำ</strong> หรือ <strong>ดูเฉลย</strong> ได้ตลอดเวลา โดยระบบจะยึดสถิติการเล่นจบครั้งแรกไว้เสมอ)
         </p>
       </div>
 
-      <!-- 4 Light Glass Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 3 Stage Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        <!-- CARD 1 -->
+        <!-- CARD 1 (ผังผูกพันฉันทลักษณ์) -->
         <div 
           onclick="playSpecificStage(1)"
-          class="group bg-white/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 hover:scale-[1.01] cursor-pointer ${stage >= 1 ? 'border-amber-400 hover:border-amber-500' : 'border-gray-200 opacity-50'}">
-          
-          <div class="flex justify-between items-start mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-amber-500/30">
-              1
+          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 1 ? "border-emerald-400 hover:border-emerald-500" : "border-gray-200 opacity-50"}">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-emerald-500/30">
+                1
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[0] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 1 ? "bg-emerald-400 text-emerald-950 border-emerald-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
+                ${tablets[0] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 1 ? "⏳ กำลังลุย" : "🔒 รอปลดล็อก"}
+              </span>
             </div>
-            <span class="px-3.5 py-1 rounded-full text-xs font-black border shadow-sm ${student.tablets?.[0] ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : stage === 1 ? 'bg-amber-400 text-amber-950 border-amber-300 animate-pulse' : 'bg-gray-100 text-gray-400 border-gray-200'}">
-              ${student.tablets?.[0] ? '🏆 ผ่านภารกิจแล้ว (ดูผล)' : stage === 1 ? '⏳ กำลังลุย' : '🔒 รอปลดล็อก'}
-            </span>
+
+            <h3 class="text-xl font-black text-emerald-950 mb-1 group-hover:text-emerald-600 transition-colors">
+              ด่านที่ 1: ผังผูกพันฉันทลักษณ์
+            </h3>
+            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
+              ลากเส้นตรงฉาก SVG เชื่อมโยงสัมผัสบังคับ 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 1
+            </p>
           </div>
-
-          <h3 class="text-xl font-black text-amber-950 mb-1 group-hover:text-amber-600 transition-colors">
-            ด่านที่ 1: คลังปัญญาคำประพันธ์
-          </h3>
-          <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-            ข้อสอบ 4 ตัวเลือก strictly 15 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 1
-          </p>
-
-          <div class="flex justify-between items-center pt-3 border-t border-amber-100 text-xs font-bold">
-            <span class="text-amber-800"><i class="fas fa-coins text-amber-500 mr-1.5"></i>คะแนน: ${(stageScores.stage1 || 0).toLocaleString()}</span>
-            <span class="bg-amber-500 group-hover:bg-amber-600 text-white px-4 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${student.tablets?.[0] ? 'ดูผลสรุป/เฉลย <i class="fas fa-search"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
-            </span>
-          </div>
-        </div>
-
-        <!-- CARD 2 -->
-        <div 
-          onclick="playSpecificStage(2)"
-          class="group bg-white/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 hover:scale-[1.01] cursor-pointer ${stage >= 2 ? 'border-emerald-400 hover:border-emerald-500' : 'border-gray-200 opacity-50'}">
-          
-          <div class="flex justify-between items-start mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-emerald-500/30">
-              2
-            </div>
-            <span class="px-3.5 py-1 rounded-full text-xs font-black border shadow-sm ${student.tablets?.[1] ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : stage === 2 ? 'bg-emerald-400 text-emerald-950 border-emerald-300 animate-pulse' : 'bg-gray-100 text-gray-400 border-gray-200'}">
-              ${student.tablets?.[1] ? '🏆 ผ่านภารกิจแล้ว (ดูผล)' : stage === 2 ? '⏳ กำลังลุย' : '🔒 รอปลดล็อก'}
-            </span>
-          </div>
-
-          <h3 class="text-xl font-black text-emerald-950 mb-1 group-hover:text-emerald-600 transition-colors">
-            ด่านที่ 2: ผังผูกพันฉันทลักษณ์
-          </h3>
-          <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-            ลากเส้นตรงฉาก SVG เชื่อมโยงสัมผัส 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 2
-          </p>
 
           <div class="flex justify-between items-center pt-3 border-t border-emerald-100 text-xs font-bold">
-            <span class="text-emerald-800"><i class="fas fa-coins text-amber-500 mr-1.5"></i>คะแนน: ${(stageScores.stage2 || 0).toLocaleString()}</span>
-            <span class="bg-emerald-500 group-hover:bg-emerald-600 text-white px-4 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${student.tablets?.[1] ? 'ดูผลสรุป/เฉลย <i class="fas fa-search"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+            <span class="text-emerald-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage1 || 0).toLocaleString()}</span>
+            <span class="bg-emerald-500 group-hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
+              ${tablets[0] ? 'เล่นทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
 
-        <!-- CARD 3 -->
+        <!-- CARD 2 (เรียงร้อยบทร้อยกรอง) -->
         <div 
-          onclick="playSpecificStage(3)"
-          class="group bg-white/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 hover:scale-[1.01] cursor-pointer ${stage >= 3 ? 'border-indigo-400 hover:border-indigo-500' : 'border-gray-200 opacity-50'}">
-          
-          <div class="flex justify-between items-start mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-500/30">
-              3
+          onclick="playSpecificStage(2)"
+          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 2 ? "border-indigo-400 hover:border-indigo-500" : "border-gray-200 opacity-50"}">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-500/30">
+                2
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[1] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 2 ? "bg-indigo-400 text-indigo-950 border-indigo-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
+                ${tablets[1] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 2 ? "⏳ กำลังลุย" : "🔒 รอปลดล็อก"}
+              </span>
             </div>
-            <span class="px-3.5 py-1 rounded-full text-xs font-black border shadow-sm ${student.tablets?.[2] ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : stage === 3 ? 'bg-indigo-400 text-indigo-950 border-indigo-300 animate-pulse' : 'bg-gray-100 text-gray-400 border-gray-200'}">
-              ${student.tablets?.[2] ? '🏆 ผ่านภารกิจแล้ว (ดูผล)' : stage === 3 ? '⏳ กำลังลุย' : '🔒 รอปลดล็อก'}
-            </span>
-          </div>
 
-          <h3 class="text-xl font-black text-indigo-950 mb-1 group-hover:text-indigo-600 transition-colors">
-            ด่านที่ 3: เรียงร้อยบทร้อยกรอง
-          </h3>
-          <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-            Drag & Drop เรียงวรรคคำประพันธ์ 8 วรรค 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 3
-          </p>
+            <h3 class="text-xl font-black text-indigo-950 mb-1 group-hover:text-indigo-600 transition-colors">
+              ด่านที่ 2: เรียงร้อยบทร้อยกรอง
+            </h3>
+            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
+              ลากวางหรือกดแตะสลับวรรคคำประพันธ์ 8 วรรค 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 2
+            </p>
+          </div>
 
           <div class="flex justify-between items-center pt-3 border-t border-indigo-100 text-xs font-bold">
-            <span class="text-indigo-800"><i class="fas fa-coins text-amber-500 mr-1.5"></i>คะแนน: ${(stageScores.stage3 || 0).toLocaleString()}</span>
-            <span class="bg-indigo-500 group-hover:bg-indigo-600 text-white px-4 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${student.tablets?.[2] ? 'ดูผลสรุป/เฉลย <i class="fas fa-search"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+            <span class="text-indigo-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage2 || 0).toLocaleString()}</span>
+            <span class="bg-indigo-500 group-hover:bg-indigo-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
+              ${tablets[1] ? 'เล่นทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
 
-        <!-- CARD 4 -->
+        <!-- CARD 3 (จารึกคำประพันธ์ลงผลึก) -->
         <div 
-          onclick="playSpecificStage(4)"
-          class="group bg-white/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 hover:scale-[1.01] cursor-pointer ${stage >= 4 ? 'border-purple-400 hover:border-purple-500' : 'border-gray-200 opacity-50'}">
-          
-          <div class="flex justify-between items-start mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-purple-500/30">
-              4
+          onclick="playSpecificStage(3)"
+          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 3 ? "border-purple-400 hover:border-purple-500" : "border-gray-200 opacity-50"}">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-purple-500/30">
+                3
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[2] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 3 ? "bg-purple-400 text-purple-950 border-purple-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
+                ${tablets[2] ? "💎 ส่งแล้ว (ทบทวนได้)" : stage === 3 ? "⏳ ด่านสุดท้าย" : "🔒 รอปลดล็อก"}
+              </span>
             </div>
-            <span class="px-3.5 py-1 rounded-full text-xs font-black border shadow-sm ${student.tablets?.[3] ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : stage === 4 ? 'bg-purple-400 text-purple-950 border-purple-300 animate-pulse' : 'bg-gray-100 text-gray-400 border-gray-200'}">
-              ${student.tablets?.[3] ? '💎 หลอมผลึกสำเร็จ (ดูผล)' : stage === 4 ? '⏳ กำลังลุย' : '🔒 รอปลดล็อก'}
-            </span>
+
+            <h3 class="text-xl font-black text-purple-950 mb-1 group-hover:text-purple-600 transition-colors">
+              ด่านที่ 3: จารึกคำประพันธ์ลงผลึก
+            </h3>
+            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
+              สุ่มโจทย์แต่งคำประพันธ์ส่งครูตรวจ (เต็ม 1,200) แล้วทำแบบทดสอบหลังเรียนทันที
+            </p>
           </div>
 
-          <h3 class="text-xl font-black text-purple-950 mb-1 group-hover:text-purple-600 transition-colors">
-            ด่านที่ 4: จารึกคำประพันธ์ลงผลึก
-          </h3>
-          <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-            สุ่มโจทย์ 2 ค่า แต่ง 2 บทส่งครูตรวจ รวมผลึกแลกรางวัลสูงสุด 1,200 คะแนน
-          </p>
-
           <div class="flex justify-between items-center pt-3 border-t border-purple-100 text-xs font-bold">
-            <span class="text-purple-800"><i class="fas fa-coins text-amber-500 mr-1.5"></i>คะแนน: ${(stageScores.stage4 || 0).toLocaleString()}</span>
-            <span class="bg-purple-500 group-hover:bg-purple-600 text-white px-4 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${student.tablets?.[3] ? 'ดูผลสรุป/เฉลย <i class="fas fa-search"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+            <span class="text-purple-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${student.stage3Submission?.graded ? (stageScores.stage3 || 0).toLocaleString() : (student.stage3Submission?.submitted ? "รอครูตรวจ" : "0")}</span>
+            <span class="bg-purple-500 group-hover:bg-purple-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
+              ${tablets[2] ? 'ดูงาน / ฝึกแต่งเพิ่ม <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
@@ -309,31 +468,33 @@ function renderStageSelectionHub() {
   const stageBar = document.getElementById("gameTopStatusBar");
   if (stageBar) stageBar.classList.add("hidden");
 
-  [1, 2, 3, 4].forEach(i => {
+  [1, 2, 3].forEach(i => {
     const el = document.getElementById(`stage${i}Container`);
     if (el) el.classList.add("hidden");
   });
 }
 
-function playSpecificStage(stageNum) {
+function playSpecificStage(stageNum, options = {}) {
   const student = gameState.student;
   if (!student) return;
 
-  if (stageNum > (student.currentStage || 1) && !student.tablets?.[stageNum - 1]) {
+  const { forceReviewPlay = false, forceReadOnly = false, resume = false } = options;
+
+  if (!resume && stageNum > (student.currentStage || 1) && !student.tablets?.[stageNum - 1]) {
     showToast(`🔒 ด่านที่ ${stageNum} ยังไม่ปลดล็อก กรุณาทำภารกิจด่านที่ ${student.currentStage} ให้สำเร็จก่อนครับ`, "warning");
     return;
   }
 
-  if (student.tablets?.[stageNum - 1]) {
+  // ถ้าผ่านด่านนี้ไปแล้ว และไม่ได้ระบุโหมดโดยตรง -> เปิด Modal ให้เลือกระหว่าง "เล่นทบทวนซ้ำ" หรือ "ดูเฉลย"
+  if (!resume && !forceReviewPlay && !forceReadOnly && student.tablets?.[stageNum - 1]) {
     showStageReviewModal(stageNum);
     return;
   }
 
   const stageTitles = [
-    "ด่านที่ 1: คลังปัญญาคำประพันธ์ (4 ตัวเลือก 15 ข้อ)",
-    "ด่านที่ 2: ผังผูกพันฉันทลักษณ์ (ลากเส้น SVG 4 ข้อ)",
-    "ด่านที่ 3: เรียงร้อยบทร้อยกรอง (Drag & Drop 4 ข้อ)",
-    "ด่านที่ 4: จารึกคำประพันธ์ลงผลึก (สุ่มโจทย์ & ส่งครูตรวจ)"
+    "ด่านที่ 1: ผังผูกพันฉันทลักษณ์ (ลากเส้น SVG 4 ข้อ)",
+    "ด่านที่ 2: เรียงร้อยบทร้อยกรอง (จัดเรียง 4 ข้อ)",
+    "ด่านที่ 3: จารึกคำประพันธ์ลงผลึก (แต่งคำประพันธ์ส่งครูตรวจ)"
   ];
 
   const hub = document.getElementById("stageSelectionHub");
@@ -343,9 +504,17 @@ function playSpecificStage(stageNum) {
   if (stageBar) stageBar.classList.remove("hidden");
 
   const titleEl = document.getElementById("gameStageTitle");
-  if (titleEl) titleEl.textContent = stageTitles[stageNum - 1];
+  if (titleEl) {
+    if (forceReadOnly) {
+      titleEl.textContent = `👁️ โหมดดูเฉลย ด่านที่ ${stageNum}`;
+    } else if (forceReviewPlay) {
+      titleEl.textContent = `🔄 โหมดเล่นทบทวน — ${stageTitles[stageNum - 1]}`;
+    } else {
+      titleEl.textContent = stageTitles[stageNum - 1];
+    }
+  }
 
-  [1, 2, 3, 4].forEach(i => {
+  [1, 2, 3].forEach(i => {
     const el = document.getElementById(`stage${i}Container`);
     if (el) el.classList.add("hidden");
   });
@@ -353,10 +522,27 @@ function playSpecificStage(stageNum) {
   const currentEl = document.getElementById(`stage${stageNum}Container`);
   if (currentEl) currentEl.classList.remove("hidden");
 
-  if (stageNum === 1) initStage1();
-  else if (stageNum === 2) initStage2();
-  else if (stageNum === 3) initStage3();
-  else if (stageNum === 4) initStage4();
+  if (forceReadOnly) {
+    stopStageTimer();
+    if (stageNum === 1) {
+      stage1IsReviewMode = false;
+      stage1CurrentIndex = 0;
+      renderStage1Task(true);
+    } else if (stageNum === 2) {
+      stage2IsReviewMode = false;
+      stage2CurrentIndex = 0;
+      renderStage2Task(true);
+    } else if (stageNum === 3) {
+      stage3IsReviewMode = false;
+      renderStage3Screen(true);
+    }
+    return;
+  }
+
+  const initOpts = { resume, reviewMode: forceReviewPlay };
+  if (stageNum === 1) initStage1(initOpts);
+  else if (stageNum === 2) initStage2(initOpts);
+  else if (stageNum === 3) initStage3(initOpts);
 }
 
 function showStageReviewModal(stageNum) {
@@ -364,13 +550,15 @@ function showStageReviewModal(stageNum) {
   const stageScores = student.stageScores || {};
   const earnedScore = stageScores[`stage${stageNum}`] || 0;
 
-  const names = ["กาพย์ยานี 11", "ผังฉันทลักษณ์", "เรียงร้อยบทร้อยกรอง", "จารึกคำประพันธ์"];
+  const names = ["ศิลาแห่งฉันทลักษณ์", "ศิลาแห่งร้อยกรอง", "ศิลาแห่งมหาผลึก"];
   const stageTitles = [
-    "ด่านที่ 1: คลังปัญญาคำประพันธ์",
-    "ด่านที่ 2: ผังผูกพันฉันทลักษณ์",
-    "ด่านที่ 3: เรียงร้อยบทร้อยกรอง",
-    "ด่านที่ 4: จารึกคำประพันธ์ลงผลึก"
+    "ด่านที่ 1: ผังผูกพันฉันทลักษณ์",
+    "ด่านที่ 2: เรียงร้อยบทร้อยกรอง",
+    "ด่านที่ 3: จารึกคำประพันธ์ลงผลึก"
   ];
+
+  const existing = document.getElementById("stageReviewModal");
+  if (existing) existing.remove();
 
   const modal = document.createElement("div");
   modal.id = "stageReviewModal";
@@ -383,29 +571,36 @@ function showStageReviewModal(stageNum) {
       </div>
       
       <span class="bg-emerald-100 text-emerald-800 font-extrabold px-4 py-1 rounded-full text-xs inline-block mb-2">
-        ✅ ผ่านภารกิจแล้ว (ทบทวนผลย้อนหลัง)
+        ✅ ผ่านภารกิจแล้ว (บันทึกสถิติครั้งแรกเรียบร้อย)
       </span>
       <h3 class="text-2xl font-black text-amber-950 mb-1">${stageTitles[stageNum - 1]}</h3>
-      <p class="text-xs text-gray-500 mb-4">ศิลาประจำด่าน: <strong class="text-amber-700">ศิลาชิ้นที่ ${stageNum} (${names[stageNum - 1]})</strong></p>
+      <p class="text-xs text-gray-500 mb-4">ศิลาประจำด่าน: <strong class="text-amber-700">${names[stageNum - 1]} (ชิ้นที่ ${stageNum}/3)</strong></p>
 
       <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 mb-6">
-        <span class="text-xs text-amber-800 font-bold block mb-1">คะแนนสะสมที่ได้รับจากด่านนี้:</span>
-        <span class="text-3xl font-black text-amber-600 font-mono">+${earnedScore.toLocaleString()} คะแนน</span>
+        <span class="text-xs text-amber-800 font-bold block mb-1">สถิติคะแนนครั้งแรกจากด่านนี้:</span>
+        <span class="text-3xl font-black text-amber-600 font-mono">
+          ${stageNum === 3 && !student.stage3Submission?.graded ? "รอคุณครูตรวจ" : `+${earnedScore.toLocaleString()} คะแนน`}
+        </span>
         <p class="text-[11px] text-gray-500 mt-2">
-          (ด่านนี้ทำภารกิจสำเร็จเรียบร้อยแล้ว ไม่มีการเปิดให้สะสมคะแนนเพิ่มซ้ำเพื่อความถูกต้องของระบบอันดับคะแนน)
+          คุณสามารถเข้ามาเล่นซ้ำเพื่อทบทวนความรู้ได้ไม่จำกัด โดยระบบจะคงสถิติการเล่นจบครั้งแรกของคุณไว้ไม่เปลี่ยนแปลง
         </p>
       </div>
 
-      <div class="space-y-2">
+      <div class="space-y-2.5">
         <button 
-          onclick="document.getElementById('stageReviewModal').remove(); loadStageReadOnlyView(${stageNum});" 
-          class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-xl shadow-md transition-all text-sm cursor-pointer flex items-center justify-center gap-2">
-          <i class="fas fa-eye"></i> เข้าดูข้อสอบและคำตอบเฉลยทบทวน
+          onclick="document.getElementById('stageReviewModal').remove(); playSpecificStage(${stageNum}, { forceReviewPlay: true });" 
+          class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all text-sm cursor-pointer flex items-center justify-center gap-2">
+          <i class="fas fa-redo-alt"></i> ${stageNum === 3 ? "ฝึกแต่งคำประพันธ์เพิ่มเติม (โหมดทบทวน)" : "เล่นด่านนี้ซ้ำเพื่อทบทวน (โหมดฝึกซ้อม)"}
         </button>
         <button 
-          onclick="document.getElementById('stageReviewModal').remove(); switchScreen('game');" 
-          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition-all text-sm cursor-pointer">
-          ปิดหน้าทบทวนผลคะแนน
+          onclick="document.getElementById('stageReviewModal').remove(); playSpecificStage(${stageNum}, { forceReadOnly: true });" 
+          class="w-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold py-3 rounded-xl transition-all text-sm cursor-pointer flex items-center justify-center gap-2">
+          <i class="fas fa-eye"></i> ${stageNum === 3 ? "ดูบทประพันธ์ที่ส่งคุณครูไว้" : "ดูเฉลยคำตอบที่ถูกต้อง"}
+        </button>
+        <button 
+          onclick="document.getElementById('stageReviewModal').remove();" 
+          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl transition-all text-xs cursor-pointer">
+          ปิดหน้าต่าง
         </button>
       </div>
     </div>
@@ -414,52 +609,123 @@ function showStageReviewModal(stageNum) {
   document.body.appendChild(modal);
 }
 
-function loadStageReadOnlyView(stageNum) {
-  const hub = document.getElementById("stageSelectionHub");
-  if (hub) hub.classList.add("hidden");
+// =========================================================================
+// ระบบหัวใจ, คะแนน, และหน้าพัก 10 วินาที (หมดเวลา/หัวใจหมด -> กลับมาเล่นต่อจุดเดิมทันที!)
+// =========================================================================
 
-  const stageBar = document.getElementById("gameTopStatusBar");
-  if (stageBar) stageBar.classList.remove("hidden");
-
-  const titleEl = document.getElementById("gameStageTitle");
-  if (titleEl) titleEl.textContent = `👁️ โหมดดูเฉลยทบทวนผลคะแนน ด่านที่ ${stageNum}`;
-
-  [1, 2, 3, 4].forEach(i => {
-    const el = document.getElementById(`stage${i}Container`);
-    if (el) el.classList.add("hidden");
-  });
-
-  const currentEl = document.getElementById(`stage${stageNum}Container`);
-  if (currentEl) currentEl.classList.remove("hidden");
-
-  stopStageTimer();
-
-  if (stageNum === 2) {
-    stage2CurrentIndex = 0;
-    renderStage2Task(true);
-  } else if (stageNum === 1) {
-    stage1CurrentIndex = 0;
-    renderStage1Question();
-  } else if (stageNum === 3) {
-    stage3CurrentIndex = 0;
-    renderStage3Task();
-  } else if (stageNum === 4) {
-    renderStage4Screen();
-  }
-}
-
-function decrementHeart() {
-  if (!gameState.student) return;
+function decrementHeart(stageNum = null) {
+  if (!gameState.student) return false;
 
   gameState.student.hearts = Math.max(0, (gameState.student.hearts ?? 10) - 1);
   saveStudentData(gameState.student);
   updateNavHeaderUI();
 
   if (gameState.student.hearts <= 0) {
-    showCenteredResultPopup("💔 หัวใจของคุณหมดลงแล้ว!", "หัวใจหมด 0 ดวง! ระบบจะพาท่านเข้าสู่หน้าพักทบทวนความรู้ 10 วินาทีเพื่อรับหัวใจคืน", "error", () => {
-      startRestCooldown();
-    });
+    const resumeStage = stageNum || gameState.activeStageNum || 1;
+    showCenteredResultPopup(
+      "💔 หัวใจของคุณหมดลงแล้ว!",
+      "หัวใจหมด 0 ดวง! หัก 500 คะแนน ระบบจะพาไปพักทบทวน 10 วินาที แล้วกลับมาเริ่มต่อจากจุดเดิมพร้อมหัวใจเต็ม 10 ดวงครับ",
+      "error",
+      () => {
+        startCooldownAndResume({
+          reason: "hearts",
+          stageNum: resumeStage,
+          reviewMode: false,
+          seconds: 10,
+          penaltyPoints: 500
+        });
+      }
+    );
+    return true;
   }
+  return false;
+}
+
+function triggerStageTimeoutCooldown(stageNum, isReviewMode = false) {
+  startCooldownAndResume({
+    reason: "timeout",
+    stageNum,
+    reviewMode: isReviewMode,
+    seconds: 10,
+    penaltyPoints: isReviewMode ? 0 : 200
+  });
+}
+
+function startCooldownAndResume({ reason, stageNum, reviewMode = false, seconds = 10, penaltyPoints = 200 }) {
+  stopStageTimer();
+  switchScreen("rest");
+
+  const iconEl = document.getElementById("restScreenIcon");
+  const titleEl = document.getElementById("restScreenTitle");
+  const msgEl = document.getElementById("restScreenMessage");
+  const restText = document.getElementById("restTimerText");
+
+  if (reason === "timeout") {
+    if (iconEl) iconEl.textContent = "⏰";
+    if (titleEl) titleEl.textContent = `หมดเวลาทำภารกิจด่านที่ ${stageNum}!`;
+    if (msgEl) {
+      msgEl.innerHTML = reviewMode
+        ? `หมดเวลารอบฝึกซ้อมแล้ว กรุณารอพักทบทวน <span class="font-bold text-red-600">${seconds} วินาที</span> แล้วระบบจะพากลับไปเล่นต่อจากจุดเดิมทันที`
+        : `หมดเวลาทำภารกิจ ระบบหักคะแนน <span class="font-bold text-red-600">-${penaltyPoints} คะแนน</span> กรุณารอจนครบ <span class="font-bold text-red-600">${seconds} วินาที</span> แล้วระบบจะพากลับไปเล่นต่อตรงจุดเดิมที่หมดเวลาทันที!`;
+    }
+    if (!reviewMode && gameState.student) {
+      deductScore(penaltyPoints);
+      gameState.student.timeoutCount = (gameState.student.timeoutCount || 0) + 1;
+      saveStudentData(gameState.student);
+      logAccessEvent("TIMEOUT_WAIT", gameState.student, { stage: stageNum, penalty: penaltyPoints });
+    }
+  } else {
+    if (iconEl) iconEl.textContent = "💔";
+    if (titleEl) titleEl.textContent = "หัวใจของคุณหมดลงแล้ว!";
+    if (msgEl) {
+      msgEl.innerHTML = `หัวใจเหลือ 0 ดวง ระบบหักคะแนน <span class="font-bold text-red-600">-${penaltyPoints} คะแนน</span> กรุณารอพักทบทวน <span class="font-bold text-red-600">${seconds} วินาที</span> เพื่อรับหัวใจคืน 10 ดวง แล้วกลับมาเล่นต่อตรงจุดเดิมทันที!`;
+    }
+    if (!reviewMode && gameState.student) {
+      deductScore(penaltyPoints);
+      gameState.student.penaltyCount = (gameState.student.penaltyCount || 0) + 1;
+      saveStudentData(gameState.student);
+    }
+  }
+
+  gameState.restTimerRemaining = seconds;
+  if (restText) restText.textContent = seconds;
+
+  if (gameState.restTimer) clearInterval(gameState.restTimer);
+
+  gameState.restTimer = setInterval(() => {
+    gameState.restTimerRemaining--;
+    if (restText) restText.textContent = Math.max(0, gameState.restTimerRemaining);
+
+    if (gameState.restTimerRemaining <= 0) {
+      clearInterval(gameState.restTimer);
+      gameState.restTimer = null;
+
+      if (reason === "hearts" && gameState.student) {
+        gameState.student.hearts = 10;
+        saveStudentData(gameState.student);
+        updateNavHeaderUI();
+      }
+
+      // กลับมาเล่นต่อตรงจุดเดิมของด่านนั้นทันที!
+      showCenteredResultPopup(
+        reason === "hearts" ? "💖 หัวใจเต็ม 10 ดวงแล้ว!" : "⚡ ครบเวลารอพักแล้ว!",
+        `ระบบพากลับเข้าสู่ด่านที่ ${stageNum} ณ จุดเดิมที่ค้างไว้ พร้อมเริ่มต้นนับเวลาใหม่ครับ`,
+        "success",
+        () => {
+          // แสดง gameScreen แล้วเปิดด่านเดิมต่อจากจุดเดิมทันที
+          gameState.currentScreen = "game";
+          ["loginScreen", "testScreen", "knowledgeScreen", "dashboardScreen", "adminScreen", "restScreen"].forEach(s => {
+            const el = document.getElementById(s);
+            if (el) el.classList.add("hidden");
+          });
+          const gameEl = document.getElementById("gameScreen");
+          if (gameEl) gameEl.classList.remove("hidden");
+          updateNavHeaderUI();
+          playSpecificStage(stageNum, { resume: true, forceReviewPlay: reviewMode });
+        }
+      );
+    }
+  }, 1000);
 }
 
 function addScore(points) {
@@ -476,37 +742,10 @@ function deductScore(points) {
   updateNavHeaderUI();
 }
 
-function startRestCooldown() {
-  stopStageTimer();
-  switchScreen("rest");
-
-  deductScore(500);
-  gameState.student.penaltyCount = (gameState.student.penaltyCount || 0) + 1;
-  saveStudentData(gameState.student);
-
-  gameState.restTimerRemaining = 10;
-  const restText = document.getElementById("restTimerText");
-  
-  if (gameState.restTimer) clearInterval(gameState.restTimer);
-
-  gameState.restTimer = setInterval(() => {
-    gameState.restTimerRemaining--;
-    if (restText) restText.textContent = gameState.restTimerRemaining;
-
-    if (gameState.restTimerRemaining <= 0) {
-      clearInterval(gameState.restTimer);
-      gameState.student.hearts = 10;
-      saveStudentData(gameState.student);
-      showCenteredResultPopup("💖 หัวใจเต็มแล้ว!", "หัวใจกลับมาครบ 10 ดวงแล้ว! สามารถลุยเกมต่อได้เลยครับ", "success", () => {
-        switchScreen("game");
-      });
-    }
-  }, 1000);
-}
-
-function startStageTimer(seconds, onTimeout) {
+function startStageTimer(seconds, onTimeout, elementId = "gameTimerDisplay") {
   stopStageTimer();
   gameState.stageTimerRemaining = seconds;
+  gameState.stageTimerElementId = elementId;
   updateTimerUI();
 
   gameState.stageTimer = setInterval(() => {
@@ -528,41 +767,49 @@ function stopStageTimer() {
 }
 
 function updateTimerUI() {
-  const el = document.getElementById("gameTimerDisplay");
+  const el = document.getElementById(gameState.stageTimerElementId || "gameTimerDisplay");
   if (!el) return;
 
-  const mins = Math.floor(gameState.stageTimerRemaining / 60);
-  const secs = gameState.stageTimerRemaining % 60;
-  el.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  const remaining = Math.max(0, gameState.stageTimerRemaining);
+  const mins = Math.floor(remaining / 60);
+  const secs = remaining % 60;
+  el.textContent = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 
-  if (gameState.stageTimerRemaining <= 60) {
-    el.className = "text-red-600 font-extrabold animate-pulse text-base";
+  if (remaining <= 60) {
+    el.className = "font-mono text-red-600 font-extrabold animate-pulse text-lg";
   } else {
-    el.className = "text-amber-900 font-bold text-base";
+    el.className = "font-mono text-amber-950 font-extrabold text-lg";
   }
 }
 
-function openKnowledgePopup() {
-  const currentScore = gameState.student?.score || 0;
-  
-  if (currentScore < 100) {
-    showCenteredResultPopup(
-      "⚠️ คะแนนไม่เพียงพอ!", 
-      "คุณต้องมีคะแนนสะสมอย่างน้อย 100 คะแนน เพื่อใช้ตัวช่วยเปิดคลังความรู้ (ปัจจุบันคุณมี " + currentScore + " คะแนน)", 
-      "warning"
-    );
-    return;
-  }
+function openKnowledgePopup(isFreeReview = false) {
+  const modalTitle = document.getElementById("knowledgeModalTitle");
 
-  deductScore(100);
-  showToast("💡 เปิดคลังความรู้ (-100 คะแนน)", "warning");
+  if (!isFreeReview) {
+    const currentScore = gameState.student?.score || 0;
+    if (currentScore < 100) {
+      showCenteredResultPopup(
+        "⚠️ คะแนนไม่เพียงพอ!",
+        "คุณต้องมีคะแนนสะสมอย่างน้อย 100 คะแนน เพื่อใช้ตัวช่วยเปิดคลังความรู้ (ปัจจุบันคุณมี " + currentScore + " คะแนน)",
+        "warning"
+      );
+      return;
+    }
+    deductScore(100);
+    showToast("💡 เปิดคลังความรู้ (-100 คะแนน)", "warning");
+    if (modalTitle) {
+      modalTitle.innerHTML = `<i class="fas fa-lightbulb text-amber-500 text-xl"></i> คลังความรู้ทบทวนในเกม (หัก -100 คะแนน)`;
+    }
+  } else {
+    if (modalTitle) {
+      modalTitle.innerHTML = `<i class="fas fa-lightbulb text-amber-500 text-xl"></i> คลังความรู้ทบทวน (โหมดทบทวนฟรี)`;
+    }
+  }
 
   renderKnowledgeModalContent();
 
   const modal = document.getElementById("knowledgeModal");
-  if (modal) {
-    modal.classList.remove("hidden");
-  }
+  if (modal) modal.classList.remove("hidden");
 }
 
 function renderKnowledgeModalContent() {
@@ -576,14 +823,12 @@ function renderKnowledgeModalContent() {
       </h4>
       <div class="text-gray-800 leading-relaxed">${k.content}</div>
     </div>
-  `).join('');
+  `).join("");
 }
 
 function closeKnowledgePopup() {
   const modal = document.getElementById("knowledgeModal");
-  if (modal) {
-    modal.classList.add("hidden");
-  }
+  if (modal) modal.classList.add("hidden");
 }
 
 function renderKnowledgeHubTabs() {
@@ -595,10 +840,10 @@ function renderKnowledgeHubTabs() {
     <button 
       onclick="selectKnowledgeTab('${k.id}')" 
       id="kTab_${k.id}"
-      class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 cursor-pointer ${idx === 0 ? 'bg-amber-500 text-white shadow-md' : 'bg-amber-100/70 text-amber-900 hover:bg-amber-200'}">
+      class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 cursor-pointer ${idx === 0 ? "bg-amber-500 text-white shadow-md" : "bg-amber-100/70 text-amber-900 hover:bg-amber-200"}">
       <i class="fas ${k.icon}"></i> ${k.title}
     </button>
-  `).join('');
+  `).join("");
 
   selectKnowledgeTab(KNOWLEDGE_DATA[0].id);
 }
@@ -606,12 +851,11 @@ function renderKnowledgeHubTabs() {
 function selectKnowledgeTab(id) {
   KNOWLEDGE_DATA.forEach(k => {
     const tab = document.getElementById(`kTab_${k.id}`);
-    if (tab) {
-      if (k.id === id) {
-        tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-500 text-white shadow-md";
-      } else {
-        tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-100/70 text-amber-900 hover:bg-amber-200";
-      }
+    if (!tab) return;
+    if (k.id === id) {
+      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-500 text-white shadow-md cursor-pointer";
+    } else {
+      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-100/70 text-amber-900 hover:bg-amber-200 cursor-pointer";
     }
   });
 
@@ -622,92 +866,135 @@ function selectKnowledgeTab(id) {
   }
 }
 
+// =========================================================================
+// Dashboard แสดงสถิติก่อนเรียน-หลังเรียน + คะแนนเกม 3 ด่าน แยกตามปีการศึกษาและห้อง
+// =========================================================================
+
 async function renderDashboard() {
   const container = document.getElementById("dashboardContent");
   if (!container) return;
 
-  const students = await fetchAllStudents();
-  students.sort((a, b) => (b.score || 0) - (a.score || 0));
-
+  const activeYear = getActiveAcademicYear();
+  const students = await fetchAllStudentsByYear(activeYear);
   const current = gameState.student;
 
+  const rooms = Array.from(new Set(students.map(s => String(s.room || "1")))).sort((a, b) => Number(a) - Number(b));
+  const filtered = gameState.dashboardRoomFilter === "ALL"
+    ? [...students]
+    : students.filter(s => String(s.room) === String(gameState.dashboardRoomFilter));
+
+  filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+  const preScore = current?.preTest?.completed ? current.preTest.score : null;
+  const postScore = current?.postTest?.completed ? current.postTest.score : null;
+  const gain = preScore !== null && postScore !== null ? postScore - preScore : null;
+
   container.innerHTML = `
-    <div class="max-w-5xl mx-auto space-y-6">
+    <div class="max-w-6xl mx-auto space-y-6">
       ${current ? `
-        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white rounded-3xl p-6 shadow-xl border-2 border-amber-300 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white rounded-3xl p-6 shadow-xl border-2 border-amber-300 flex flex-col lg:flex-row justify-between items-center gap-4">
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-amber-200 flex items-center justify-center text-3xl shadow-inner">
               🧙‍♂️
             </div>
             <div>
-              <h2 class="text-2xl font-extrabold">${current.prefix}${current.fullName}</h2>
-              <p class="text-xs text-amber-100">เลขประจำตัว: <span class="font-mono font-bold">${current.studentId}</span> | ชั้น ${current.grade}/${current.room}</p>
+              <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">ปีการศึกษา ${current.academicYear}</span>
+              <h2 class="text-xl md:text-2xl font-extrabold mt-0.5">${current.prefix}${current.fullName}</h2>
+              <p class="text-xs text-amber-100">เลขประจำตัว: <span class="font-mono font-bold">${current.studentId}</span> | ชั้น ${current.grade}/${current.room} เลขที่ ${current.seatNo || "-"}</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-4 text-center md:text-right">
+          <div class="flex flex-wrap items-center justify-center gap-3 text-center">
             <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
-              <span class="text-xs text-amber-100 block">คะแนนสะสมรวม</span>
-              <span class="text-2xl font-black text-white">${(current.score || 0).toLocaleString()}</span>
+              <span class="text-[11px] text-amber-100 block">ก่อนเรียน</span>
+              <span class="text-xl font-black text-white font-mono">${preScore !== null ? `${preScore}/15` : "-"}</span>
             </div>
             <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
-              <span class="text-xs text-amber-100 block">หัวใจ / การพัก</span>
-              <span class="text-xl font-bold text-red-200"><i class="fas fa-heart"></i> ${current.hearts ?? 10}</span>
-              <span class="text-[10px] text-amber-200 block">ถูกพัก ${current.penaltyCount || 0} ครั้ง</span>
+              <span class="text-[11px] text-amber-100 block">หลังเรียน</span>
+              <span class="text-xl font-black text-white font-mono">${postScore !== null ? `${postScore}/15` : "รอทำ"}</span>
+              ${gain !== null ? `<span class="text-[10px] text-emerald-200 block font-bold">${gain >= 0 ? "+" : ""}${gain} คะแนน</span>` : ""}
             </div>
+            <div class="bg-white/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/30">
+              <span class="text-[11px] text-amber-100 block">คะแนนเกม 3 ด่าน</span>
+              <span class="text-xl font-black text-white font-mono">${(current.score || 0).toLocaleString()}</span>
+            </div>
+            ${postScore !== null ? `
+              <button onclick="openPostTestAnswerReviewModal()" class="bg-white text-amber-900 hover:bg-amber-50 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md cursor-pointer">
+                <i class="fas fa-eye mr-1"></i> ดูเฉลย 15 ข้อ
+              </button>
+            ` : ""}
           </div>
         </div>
-      ` : ''}
+      ` : ""}
 
       <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-xl border-2 border-amber-300">
-        <h3 class="text-xl font-extrabold text-amber-950 mb-4 flex items-center gap-2">
-          <i class="fas fa-trophy text-amber-500"></i> ตารางอันดับคะแนน (Leaderboard)
-        </h3>
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <h3 class="text-xl font-extrabold text-amber-950 flex items-center gap-2">
+            <i class="fas fa-trophy text-amber-500"></i> ตารางอันดับคะแนน ปีการศึกษา ${activeYear} (ยึดสถิติครั้งแรก)
+          </h3>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-gray-600">กรองห้องเรียน:</label>
+            <select
+              onchange="gameState.dashboardRoomFilter = this.value; renderDashboard();"
+              class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold outline-none cursor-pointer">
+              <option value="ALL" ${gameState.dashboardRoomFilter === "ALL" ? "selected" : ""}>ทุกห้อง (${students.length} คน)</option>
+              ${rooms.map(r => `<option value="${r}" ${String(gameState.dashboardRoomFilter) === r ? "selected" : ""}>ห้อง ${r}</option>`).join("")}
+            </select>
+          </div>
+        </div>
 
         <div class="overflow-x-auto rounded-2xl border border-amber-200">
           <table class="w-full text-sm text-left text-gray-700">
             <thead class="text-xs text-amber-950 bg-amber-100 uppercase font-extrabold">
               <tr>
-                <th class="px-4 py-3 border-b text-center">อันดับ</th>
-                <th class="px-4 py-3 border-b">ชื่อ-สกุล</th>
-                <th class="px-4 py-3 border-b text-center">ชั้น/ห้อง</th>
-                <th class="px-4 py-3 border-b text-center">ศิลาที่สะสม</th>
-                <th class="px-4 py-3 border-b text-center">ด่านที่ 4</th>
-                <th class="px-4 py-3 border-b text-center">คะแนนรวม</th>
+                <th class="px-3 py-3 border-b text-center">อันดับ</th>
+                <th class="px-3 py-3 border-b">ชื่อ-สกุล</th>
+                <th class="px-3 py-3 border-b text-center">ห้อง</th>
+                <th class="px-3 py-3 border-b text-center">ก่อนเรียน</th>
+                <th class="px-3 py-3 border-b text-center">หลังเรียน</th>
+                <th class="px-3 py-3 border-b text-center">ศิลา (3 ชิ้น)</th>
+                <th class="px-3 py-3 border-b text-center">ด่าน 3 (แต่งกลอน)</th>
+                <th class="px-3 py-3 border-b text-center">คะแนนเกมรวม</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-amber-100">
-              ${students.length === 0 ? `
-                <tr><td colspan="6" class="text-center py-6 text-gray-400">ยังไม่มีข้อมูลคะแนน</td></tr>
-              ` : students.map((s, idx) => {
-                const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
-                const isCurrent = current && current.studentId === s.studentId;
+              ${filtered.length === 0 ? `
+                <tr><td colspan="8" class="text-center py-6 text-gray-400">ยังไม่มีข้อมูลคะแนนในปีการศึกษา ${activeYear}</td></tr>
+              ` : filtered.map((s, idx) => {
+                const rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`;
+                const isCurrent = current && String(current.studentId) === String(s.studentId);
+                const pre = s.preTest?.completed ? `${s.preTest.score}/15` : "-";
+                const post = s.postTest?.completed ? `${s.postTest.score}/15` : "-";
+                const tabs = Array.isArray(s.tablets) && s.tablets.length === 3 ? s.tablets : [false, false, false];
 
                 return `
-                  <tr class="${isCurrent ? 'bg-amber-100/80 font-bold border-l-4 border-l-amber-600' : 'hover:bg-amber-50/50'}">
-                    <td class="px-4 py-3 text-center text-lg font-bold">${rankBadge}</td>
-                    <td class="px-4 py-3 font-bold text-gray-900">${s.prefix || ''}${s.fullName || ''}</td>
-                    <td class="px-4 py-3 text-center text-xs">${s.grade || ''}/${s.room || ''}</td>
-                    <td class="px-4 py-3 text-center">
+                  <tr class="${isCurrent ? "bg-amber-100/80 font-bold border-l-4 border-l-amber-600" : "hover:bg-amber-50/50"}">
+                    <td class="px-3 py-3 text-center text-base font-bold">${rankBadge}</td>
+                    <td class="px-3 py-3 font-bold text-gray-900">${s.prefix || ""}${s.fullName || ""}</td>
+                    <td class="px-3 py-3 text-center text-xs">${s.grade || ""}/${s.room ?? ""}</td>
+                    <td class="px-3 py-3 text-center font-mono text-xs font-bold text-indigo-700">${pre}</td>
+                    <td class="px-3 py-3 text-center font-mono text-xs font-bold text-emerald-700">${post}</td>
+                    <td class="px-3 py-3 text-center">
                       <div class="flex justify-center gap-1">
-                        ${(s.tablets || [false, false, false, false]).map((has, i) => `
-                          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${has ? 'bg-amber-500 text-white' : 'bg-gray-200 text-gray-400'}">
+                        ${tabs.map((has, i) => `
+                          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${has ? "bg-amber-500 text-white" : "bg-gray-200 text-gray-400"}">
                             ${i + 1}
                           </span>
-                        `).join('')}
+                        `).join("")}
                       </div>
                     </td>
-                    <td class="px-4 py-3 text-center text-xs">
-                      ${s.stage4Submission?.graded ? `<span class="text-emerald-600 font-bold">✅ ${s.stageScores?.stage4 || 0}</span>` :
-                        s.stage4Submission?.submitted ? `<span class="text-purple-600 font-bold">⏳ รอตรวจ</span>` :
+                    <td class="px-3 py-3 text-center text-xs">
+                      ${s.stage3Submission?.graded ? `<span class="text-emerald-600 font-bold">✅ ${s.stageScores?.stage3 || 0}</span>` :
+                        s.stage3Submission?.submitted ? `<span class="text-purple-600 font-bold">⏳ รอตรวจ</span>` :
                         `<span class="text-gray-400">-</span>`}
                     </td>
-                    <td class="px-4 py-3 text-center font-black text-amber-700 text-base">
+                    <td class="px-3 py-3 text-center font-black text-amber-700 text-base font-mono">
                       ${(s.score || 0).toLocaleString()}
                     </td>
                   </tr>
                 `;
-              }).join('')}
+              }).join("")}
             </tbody>
           </table>
         </div>
@@ -715,6 +1002,10 @@ async function renderDashboard() {
     </div>
   `;
 }
+
+// =========================================================================
+// Popups & Toasts
+// =========================================================================
 
 function showCenteredResultPopup(title, message, type = "info", onClose = null) {
   const existing = document.getElementById("centeredResultPopupModal");
@@ -765,6 +1056,9 @@ function showCenteredResultPopup(title, message, type = "info", onClose = null) 
 }
 
 function showStageCompleteModal(stageNum, tabletName, scoreEarned, msg) {
+  const existing = document.getElementById("stageCompleteModal");
+  if (existing) existing.remove();
+
   const modal = document.createElement("div");
   modal.id = "stageCompleteModal";
   modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4";
@@ -778,7 +1072,7 @@ function showStageCompleteModal(stageNum, tabletName, scoreEarned, msg) {
 
       <div class="bg-white p-4 rounded-2xl border border-amber-200 mb-6 shadow-inner">
         <p class="text-gray-700 text-sm leading-relaxed mb-2">${msg}</p>
-        <span class="text-amber-600 font-extrabold text-lg block">+${scoreEarned} คะแนน</span>
+        <span class="text-amber-600 font-extrabold text-lg block">+${scoreEarned.toLocaleString()} คะแนน</span>
       </div>
 
       <button 

@@ -1,5 +1,5 @@
 /**
- * data.js - คลังข้อมูลเนื้อหาการเรียนรู้ ข้อสอบ และผังฉันทลักษณ์ (อัปเดตเลเอาต์อินทรวิเชียรฉันท์ 11 ตรงตามต้นฉบับฝั่งซ้าย 100%)
+ * data.js - คลังข้อมูลเนื้อหาการเรียนรู้ ข้อสอบก่อนเรียน-หลังเรียน ผังฉันทลักษณ์ 3 ด่าน และรายชื่อนักเรียนปีการศึกษา 2569
  */
 
 const KNOWLEDGE_DATA = [
@@ -141,10 +141,11 @@ const KNOWLEDGE_DATA = [
   }
 ];
 
-const STAGE1_QUESTIONS = [
+// ข้อสอบแบบทดสอบก่อนเรียน - หลังเรียน (15 ข้อ เวลา 7 นาที 30 วินาที = 450 วินาที)
+const TEST_QUESTIONS = [
   {
     id: 1,
-    question: "1. ข้อใดอธิบายความหมายของ 'คำประพันธ์' ได้ถูกต้องที่สุด",
+    question: "ข้อใดอธิบายความหมายของ 'คำประพันธ์' ได้ถูกต้องที่สุด",
     options: [
       "การนำคำมาเรียงกันโดยไม่จำเป็นต้องมีรูปแบบ",
       "การนำถ้อยคำมาเรียบเรียงตามรูปแบบที่กำหนดและมีสัมผัสที่ไพเราะ",
@@ -156,7 +157,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 2,
-    question: "2. ข้อใดกล่าวถึง 'การแต่งคำประพันธ์' ได้ถูกต้อง",
+    question: "ข้อใดกล่าวถึง 'การแต่งคำประพันธ์' ได้ถูกต้อง",
     options: [
       "การนำคำมาเรียบเรียงเป็นบทร้อยแก้วตามความต้องการ",
       "การนำคำมาเรียบเรียงเป็นบทร้อยกรองตามรูปแบบที่กำหนด",
@@ -168,7 +169,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 3,
-    question: "3. หากนักเรียนต้องการแต่งคำประพันธ์เกี่ยวกับ 'การอนุรักษ์สิ่งแวดล้อม' ขั้นตอนแรกควรทำสิ่งใด",
+    question: "หากนักเรียนต้องการแต่งคำประพันธ์เกี่ยวกับ 'การอนุรักษ์สิ่งแวดล้อม' ขั้นตอนแรกควรทำสิ่งใด",
     options: [
       "แต่งคำประพันธ์ทันที",
       "กำหนดจำนวนบทก่อน",
@@ -180,7 +181,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 4,
-    question: "4. ข้อใดเรียงลำดับวิธีการแต่งคำประพันธ์ได้เหมาะสมที่สุด",
+    question: "ข้อใดเรียงลำดับวิธีการแต่งคำประพันธ์ได้เหมาะสมที่สุด",
     options: [
       "กำหนดหัวข้อ ➔ กำหนดชนิดคำประพันธ์ ➔ กำหนดโครงเรื่อง ➔ แต่ง ➔ ทบทวนแก้ไข",
       "กำหนดโครงเรื่อง ➔ แต่ง ➔ กำหนดหัวข้อ ➔ ทบทวน ➔ กำหนดชนิดคำประพันธ์",
@@ -192,7 +193,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 5,
-    question: "5. หากแต่งคำประพันธ์เสร็จแล้วพบว่าจำนวนคำและสัมผัสไม่ตรงตามข้อบังคับ ควรดำเนินการอย่างไร",
+    question: "หากแต่งคำประพันธ์เสร็จแล้วพบว่าจำนวนคำและสัมผัสไม่ตรงตามข้อบังคับ ควรดำเนินการอย่างไร",
     options: [
       "ปล่อยไว้เพราะเนื้อหาสำคัญกว่า",
       "เปลี่ยนชื่อเรื่องเพื่อให้เข้ากับบทประพันธ์",
@@ -204,11 +205,11 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 6,
-    question: "6. ข้อใด ไม่ใช่ ลักษณะของคำประพันธ์ที่ดี",
+    question: "ข้อใด ไม่ใช่ ลักษณะของคำประพันธ์ที่ดี",
     options: [
       "มีรูปแบบถูกต้องตามลักษณะบังคับ",
       "มีการใช้ข้อความหรือถ้อยคำที่ดี",
-      "มีสัมผัสที่ทำให้เกิดความไพเพราะ",
+      "มีสัมผัสที่ทำให้เกิดความไพเราะ",
       "ใช้คำศัพท์ยากและซับซ้อนมากที่สุด"
     ],
     answer: 3,
@@ -216,7 +217,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 7,
-    question: "7. ข้อใดกล่าวถึง 'สัมผัสสระ' ได้ถูกต้อง",
+    question: "ข้อใดกล่าวถึง 'สัมผัสสระ' ได้ถูกต้อง",
     options: [
       "การใช้พยัญชนะต้นเหมือนกันโดยไม่สนใจเสียงสระ",
       "การใช้คำที่มีเสียงสระเหมือนกันและเป็นไปตามหลักของสัมผัส",
@@ -228,7 +229,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 8,
-    question: "8. ข้อใดเป็นลักษณะสำคัญของ 'สัมผัสพยัญชนะ'",
+    question: "ข้อใดเป็นลักษณะสำคัญของ 'สัมผัสพยัญชนะ'",
     options: [
       "ใช้พยัญชนะต้นตัวเดียวกันหรือเสียงเดียวกัน",
       "ใช้สระเดียวกันและตัวสะกดมาตราเดียวกัน",
@@ -240,7 +241,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 9,
-    question: "9. ข้อใดอธิบายความแตกต่างระหว่าง 'สัมผัสนอก' และ 'สัมผัสใน' ได้ถูกต้องที่สุด",
+    question: "ข้อใดอธิบายความแตกต่างระหว่าง 'สัมผัสนอก' และ 'สัมผัสใน' ได้ถูกต้องที่สุด",
     options: [
       "สัมผัสนอกเป็นสัมผัสบังคับ ส่วนสัมผัสในเป็นสัมผัสที่เพิ่มเพื่อความไพเราะ",
       "สัมผัสนอกใช้เฉพาะสัมผัสพยัญชนะ ส่วนสัมผัสในใช้เฉพาะสัมผัสสระ",
@@ -252,7 +253,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 10,
-    question: "10. เพราะเหตุใด 'สัมผัสนอก' จึงมีความสำคัญต่อคำประพันธ์",
+    question: "เพราะเหตุใด 'สัมผัสนอก' จึงมีความสำคัญต่อคำประพันธ์",
     options: [
       "เพราะช่วยกำหนดความยาวของเรื่อง",
       "เพราะเป็นสัมผัสบังคับ หากไม่เป็นไปตามฉันทลักษณ์ถือว่าผิด",
@@ -264,7 +265,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 11,
-    question: "11. 'ฉันทลักษณ์' หมายถึงข้อใด",
+    question: "'ฉันทลักษณ์' หมายถึงข้อใด",
     options: [
       "ศิลปะการเลือกใช้คำให้มีความหมาย",
       "ตำราว่าด้วยคำประพันธ์หรือลักษณะบังคับของคำประพันธ์",
@@ -276,7 +277,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 12,
-    question: "12. ข้อใดเป็น 'ลักษณะบังคับร่วม' ของคำประพันธ์",
+    question: "ข้อใดเป็น 'ลักษณะบังคับร่วม' ของคำประพันธ์",
     options: [
       "คำเอกและคำโท",
       "คำครุและคำลหุ",
@@ -288,7 +289,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 13,
-    question: "13. ข้อใดกล่าวถึง 'วรรค' ได้ถูกต้อง",
+    question: "ข้อใดกล่าวถึง 'วรรค' ได้ถูกต้อง",
     options: [
       "ส่วนย่อยของบท",
       "ส่วนย่อยของบาท",
@@ -300,7 +301,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 14,
-    question: "14. หากกล่าวว่า 'โคลงสี่สุภาพ 1 บาท มี 2 วรรค' ข้อความนี้แสดงความสัมพันธ์ของข้อใด",
+    question: "หากกล่าวว่า 'โคลงสี่สุภาพ 1 บาท มี 2 วรรค' ข้อความนี้แสดงความสัมพันธ์ของข้อใด",
     options: [
       "คำกับวรรค",
       "วรรคกับบาท",
@@ -312,7 +313,7 @@ const STAGE1_QUESTIONS = [
   },
   {
     id: 15,
-    question: "15. ข้อใดอธิบายคำว่า 'คณะ' ในการแต่งคำประพันธ์ได้ถูกต้องที่สุด",
+    question: "ข้อใดอธิบายคำว่า 'คณะ' ในการแต่งคำประพันธ์ได้ถูกต้องที่สุด",
     options: [
       "การกำหนดหัวข้อและเนื้อหาของคำประพันธ์",
       "การกำหนดเสียงวรรณยุกต์ของคำทุกคำ",
@@ -324,15 +325,14 @@ const STAGE1_QUESTIONS = [
   }
 ];
 
-// ข้อสอบด่าน 2 (ย่อหน้าและการจัดเรียงตรงตามผังต้นฉบับ 100%)
-const STAGE2_DIAGRAMS = [
+// ด่านที่ 1 (ใหม่): ผังผูกพันฉันทลักษณ์ SVG 4 ข้อ
+const STAGE1_DIAGRAMS = [
   {
     id: "kap_11",
     title: "ข้อที่ 1: กาพย์ยานี 11",
     subtitle: "ลากเส้นตรงฉากเชื่อมจุดสัมผัสบังคับของ กาพย์ยานี 11 ให้ถูกต้องตามผัง",
     type: "กาพย์ยานี 11",
     syllables: [
-      // บทที่ 1 บาทที่ 1 (วรรค 1: 5 คำ, วรรค 2: 6 คำ)
       { id: "w1_1", text: "", x: 48, y: 30, lahokhu: "normal" },
       { id: "w1_2", text: "", x: 76, y: 30, lahokhu: "normal" },
       { id: "w1_3", text: "", x: 104, y: 30, lahokhu: "normal" },
@@ -346,7 +346,6 @@ const STAGE2_DIAGRAMS = [
       { id: "w2_5", text: "", x: 402, y: 30, lahokhu: "normal" },
       { id: "w2_6", text: "", x: 430, y: 30, lahokhu: "target" },
 
-      // บทที่ 1 บาทที่ 2 (วรรค 3: 5 คำ, วรรค 4: 6 คำ)
       { id: "w3_1", text: "", x: 20, y: 80, lahokhu: "normal" },
       { id: "w3_2", text: "", x: 48, y: 80, lahokhu: "normal" },
       { id: "w3_3", text: "", x: 76, y: 80, lahokhu: "normal" },
@@ -360,7 +359,6 @@ const STAGE2_DIAGRAMS = [
       { id: "w4_5", text: "", x: 402, y: 80, lahokhu: "normal" },
       { id: "w4_6", text: "", x: 430, y: 80, lahokhu: "target" },
 
-      // บทที่ 2 บาทที่ 1 (วรรค 5: 5 คำ, วรรค 6: 6 คำ)
       { id: "w5_1", text: "", x: 48, y: 130, lahokhu: "normal" },
       { id: "w5_2", text: "", x: 76, y: 130, lahokhu: "normal" },
       { id: "w5_3", text: "", x: 104, y: 130, lahokhu: "normal" },
@@ -374,7 +372,6 @@ const STAGE2_DIAGRAMS = [
       { id: "w6_5", text: "", x: 402, y: 130, lahokhu: "normal" },
       { id: "w6_6", text: "", x: 430, y: 130, lahokhu: "target" },
 
-      // บทที่ 2 บาทที่ 2 (วรรค 7: 5 คำ, วรรค 8: 6 คำ)
       { id: "w7_1", text: "", x: 20, y: 180, lahokhu: "normal" },
       { id: "w7_2", text: "", x: 48, y: 180, lahokhu: "normal" },
       { id: "w7_3", text: "", x: 76, y: 180, lahokhu: "normal" },
@@ -403,7 +400,6 @@ const STAGE2_DIAGRAMS = [
     type: "โคลงสี่สุภาพ",
     hasParentheses: true,
     syllables: [
-      // บาท 1 (ย่อหน้าเริ่ม x=48)
       { id: "k1_1", text: "", x: 48, y: 35, lahokhu: "normal" },
       { id: "k1_2", text: "", x: 76, y: 35, lahokhu: "normal" },
       { id: "k1_3", text: "", x: 104, y: 35, lahokhu: "normal" },
@@ -414,7 +410,6 @@ const STAGE2_DIAGRAMS = [
       { id: "k1_8", text: "", x: 366, y: 35, lahokhu: "normal", inParens: "left" },
       { id: "k1_9", text: "", x: 394, y: 35, lahokhu: "normal", inParens: "right" },
 
-      // บาท 2 (ชิดซ้าย x=20)
       { id: "k2_1", text: "", x: 20, y: 85, lahokhu: "normal" },
       { id: "k2_2", text: "", x: 48, y: 85, lahokhu: "ek" },
       { id: "k2_3", text: "", x: 76, y: 85, lahokhu: "normal" },
@@ -423,7 +418,6 @@ const STAGE2_DIAGRAMS = [
       { id: "k2_6", text: "", x: 290, y: 85, lahokhu: "tho" },
       { id: "k2_7", text: "", x: 318, y: 85, lahokhu: "target" },
 
-      // บาท 3 (ย่อหน้าเริ่ม x=48)
       { id: "k3_1", text: "", x: 48, y: 135, lahokhu: "normal" },
       { id: "k3_2", text: "", x: 76, y: 135, lahokhu: "normal" },
       { id: "k3_3", text: "", x: 104, y: 135, lahokhu: "ek" },
@@ -434,7 +428,6 @@ const STAGE2_DIAGRAMS = [
       { id: "k3_8", text: "", x: 366, y: 135, lahokhu: "normal", inParens: "left" },
       { id: "k3_9", text: "", x: 394, y: 135, lahokhu: "normal", inParens: "right" },
 
-      // บาท 4 (ชิดซ้าย x=20)
       { id: "k4_1", text: "", x: 20, y: 185, lahokhu: "normal" },
       { id: "k4_2", text: "", x: 48, y: 185, lahokhu: "ek" },
       { id: "k4_3", text: "", x: 76, y: 185, lahokhu: "normal" },
@@ -457,7 +450,6 @@ const STAGE2_DIAGRAMS = [
     subtitle: "ลากเส้นตรงฉากเชื่อมจุดสัมผัสบังคับของ กลอนแปด ให้ถูกต้องตามผัง",
     type: "กลอนแปด",
     syllables: [
-      // บทที่ 1 วรรค 1 (8 คำ - ย่อหน้าเริ่มที่ x=48)
       { id: "g1_1", text: "", x: 48, y: 30, lahokhu: "normal" },
       { id: "g1_2", text: "", x: 76, y: 30, lahokhu: "normal" },
       { id: "g1_3", text: "", x: 104, y: 30, lahokhu: "normal" },
@@ -467,7 +459,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g1_7", text: "", x: 216, y: 30, lahokhu: "normal" },
       { id: "g1_8", text: "", x: 244, y: 30, lahokhu: "target" },
 
-      // บทที่ 1 วรรครับ (8 คำ)
       { id: "g2_1", text: "", x: 300, y: 30, lahokhu: "normal" },
       { id: "g2_2", text: "", x: 328, y: 30, lahokhu: "normal" },
       { id: "g2_3", text: "", x: 356, y: 30, lahokhu: "target" },
@@ -477,7 +468,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g2_7", text: "", x: 468, y: 30, lahokhu: "normal" },
       { id: "g2_8", text: "", x: 496, y: 30, lahokhu: "target" },
 
-      // บทที่ 1 วรรครอง (8 คำ - เริ่มต้นชิดซ้าย x=20)
       { id: "g3_1", text: "", x: 20, y: 80, lahokhu: "normal" },
       { id: "g3_2", text: "", x: 48, y: 80, lahokhu: "normal" },
       { id: "g3_3", text: "", x: 76, y: 80, lahokhu: "normal" },
@@ -487,7 +477,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g3_7", text: "", x: 188, y: 80, lahokhu: "normal" },
       { id: "g3_8", text: "", x: 216, y: 80, lahokhu: "target" },
 
-      // บทที่ 1 วรรคส่ง (8 คำ)
       { id: "g4_1", text: "", x: 300, y: 80, lahokhu: "normal" },
       { id: "g4_2", text: "", x: 328, y: 80, lahokhu: "normal" },
       { id: "g4_3", text: "", x: 356, y: 80, lahokhu: "target" },
@@ -497,7 +486,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g4_7", text: "", x: 468, y: 80, lahokhu: "normal" },
       { id: "g4_8", text: "", x: 496, y: 80, lahokhu: "target" },
 
-      // บทที่ 2 วรรคสดับ (8 คำ - ย่อหน้าเริ่มที่ x=48)
       { id: "g5_1", text: "", x: 48, y: 130, lahokhu: "normal" },
       { id: "g5_2", text: "", x: 76, y: 130, lahokhu: "normal" },
       { id: "g5_3", text: "", x: 104, y: 130, lahokhu: "normal" },
@@ -507,7 +495,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g5_7", text: "", x: 216, y: 130, lahokhu: "normal" },
       { id: "g5_8", text: "", x: 244, y: 130, lahokhu: "target" },
 
-      // บทที่ 2 วรรครับ (8 คำ)
       { id: "g6_1", text: "", x: 300, y: 130, lahokhu: "normal" },
       { id: "g6_2", text: "", x: 328, y: 130, lahokhu: "normal" },
       { id: "g6_3", text: "", x: 356, y: 130, lahokhu: "target" },
@@ -517,7 +504,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g6_7", text: "", x: 468, y: 130, lahokhu: "normal" },
       { id: "g6_8", text: "", x: 496, y: 130, lahokhu: "target" },
 
-      // บทที่ 2 วรรครอง (8 คำ - เริ่มต้นชิดซ้าย x=20)
       { id: "g7_1", text: "", x: 20, y: 180, lahokhu: "normal" },
       { id: "g7_2", text: "", x: 48, y: 180, lahokhu: "normal" },
       { id: "g7_3", text: "", x: 76, y: 180, lahokhu: "normal" },
@@ -527,7 +513,6 @@ const STAGE2_DIAGRAMS = [
       { id: "g7_7", text: "", x: 188, y: 180, lahokhu: "normal" },
       { id: "g7_8", text: "", x: 216, y: 180, lahokhu: "target" },
 
-      // บทที่ 2 วรรคส่ง (8 คำ)
       { id: "g8_1", text: "", x: 300, y: 180, lahokhu: "normal" },
       { id: "g8_2", text: "", x: 328, y: 180, lahokhu: "normal" },
       { id: "g8_3", text: "", x: 356, y: 180, lahokhu: "target" },
@@ -553,7 +538,6 @@ const STAGE2_DIAGRAMS = [
     subtitle: "ลากเส้นตรงฉากเชื่อมจุดสัมผัสบังคับ อินทรวิเชียรฉันท์ 11 ให้ถูกต้องตามผัง",
     type: "อินทรวิเชียรฉันท์ 11",
     syllables: [
-      // บทที่ 1 บาทที่ 1 (ย่อหน้าเริ่ม x=132 ตรงตามรูปภาพต้นฉบับ 100%)
       { id: "i1_1", text: "", x: 132, y: 30, lahokhu: "kru" },
       { id: "i1_2", text: "", x: 160, y: 30, lahokhu: "kru" },
       { id: "i1_3", text: "", x: 188, y: 30, lahokhu: "lahu" },
@@ -567,7 +551,6 @@ const STAGE2_DIAGRAMS = [
       { id: "i1_10", text: "", x: 402, y: 30, lahokhu: "kru" },
       { id: "i1_11", text: "", x: 430, y: 30, lahokhu: "kru_target" },
 
-      // บทที่ 1 บาทที่ 2 (เริ่มต้นชิดซ้าย x=48)
       { id: "i2_1", text: "", x: 48, y: 80, lahokhu: "kru" },
       { id: "i2_2", text: "", x: 76, y: 80, lahokhu: "kru" },
       { id: "i2_3", text: "", x: 104, y: 80, lahokhu: "lahu" },
@@ -581,7 +564,6 @@ const STAGE2_DIAGRAMS = [
       { id: "i2_10", text: "", x: 402, y: 80, lahokhu: "kru" },
       { id: "i2_11", text: "", x: 430, y: 80, lahokhu: "kru_target" },
 
-      // บทที่ 2 บาทที่ 1 (ย่อหน้าเริ่ม x=132 ตรงตามรูปภาพต้นฉบับ 100%)
       { id: "i3_1", text: "", x: 132, y: 130, lahokhu: "kru" },
       { id: "i3_2", text: "", x: 160, y: 130, lahokhu: "kru" },
       { id: "i3_3", text: "", x: 188, y: 130, lahokhu: "lahu" },
@@ -595,7 +577,6 @@ const STAGE2_DIAGRAMS = [
       { id: "i3_10", text: "", x: 402, y: 130, lahokhu: "kru" },
       { id: "i3_11", text: "", x: 430, y: 130, lahokhu: "kru_target" },
 
-      // บทที่ 2 บาทที่ 2 (เริ่มต้นชิดซ้าย x=48)
       { id: "i4_1", text: "", x: 48, y: 180, lahokhu: "kru" },
       { id: "i4_2", text: "", x: 76, y: 180, lahokhu: "kru" },
       { id: "i4_3", text: "", x: 104, y: 180, lahokhu: "lahu" },
@@ -610,21 +591,17 @@ const STAGE2_DIAGRAMS = [
       { id: "i4_11", text: "", x: 430, y: 180, lahokhu: "kru" }
     ],
     correctConnections: [
-      // บทที่ 1
       { from: "i1_5", to: "i1_8" },
       { from: "i1_11", to: "i2_5" },
-
-      // สัมผัสระหว่างบท (คำสุดท้ายวรรค 4 ➔ คำสุดท้ายวรรค 6)
       { from: "i2_11", to: "i3_11", altTo: ["i3_11", "i3_5"], isInterStanza: true },
-
-      // บทที่ 2
       { from: "i3_5", to: "i3_8" },
       { from: "i3_11", to: "i4_5" }
     ]
   }
 ];
 
-const STAGE3_REORDER_TASKS = [
+// ด่านที่ 2 (ใหม่): เรียงร้อยบทร้อยกรอง 4 ข้อ
+const STAGE2_REORDER_TASKS = [
   {
     id: 1,
     type: "กาพย์ยานี 11",
@@ -707,7 +684,8 @@ const STAGE3_REORDER_TASKS = [
   }
 ];
 
-const STAGE4_TOPICS = [
+// ด่านที่ 3 (ใหม่): จารึกคำประพันธ์ลงผลึก
+const STAGE3_TOPICS = [
   "1. โรงเรียนน่าอยู่",
   "2. อนุรักษ์ธรรมชาติและสิ่งแวดล้อม",
   "3. ความเพียรพยายามนำสู่ความสำเร็จ",
@@ -715,9 +693,155 @@ const STAGE4_TOPICS = [
   "5. วินัยชนะความเกียจคร้าน"
 ];
 
-const STAGE4_VERSE_TYPES = [
+const STAGE3_VERSE_TYPES = [
   "กาพย์ยานี 11",
   "กลอนแปด / กลอนสุภาพ",
   "โคลงสี่สุภาพ",
   "อินทรวิเชียรฉันท์ 11"
+];
+
+// รายชื่อนักเรียนตั้งต้น ปีการศึกษา 2569 ภาคเรียนที่ 1 ชั้น ม.5 (โรงเรียนหนองวัวซอพิทยาคม ห้อง 0-4 รวม 133 คน)
+const DEFAULT_ROSTER_2569 = [
+  // ห้อง 0 (1 คน)
+  { seatNo: "3", studentId: "12851", prefix: "นางสาว", fullName: "ชไมพร แก่นนาคำ", grade: "ม.5", room: "0" },
+
+  // ห้อง 1 (29 คน)
+  { seatNo: "1", studentId: "12830", prefix: "นาย", fullName: "กรวีร์ จันปุย", grade: "ม.5", room: "1" },
+  { seatNo: "2", studentId: "12832", prefix: "นาย", fullName: "จักริน เอกราช", grade: "ม.5", room: "1" },
+  { seatNo: "3", studentId: "12835", prefix: "นาย", fullName: "ดรากอน ศรีหาราช", grade: "ม.5", room: "1" },
+  { seatNo: "4", studentId: "12844", prefix: "นาย", fullName: "สงกรานต์ ศรีมะณี", grade: "ม.5", room: "1" },
+  { seatNo: "5", studentId: "12855", prefix: "นางสาว", fullName: "ธาดารัศมิ์ สุภาเรือง", grade: "ม.5", room: "1" },
+  { seatNo: "6", studentId: "12856", prefix: "นางสาว", fullName: "นัฐนิชา ภัยระงับ", grade: "ม.5", room: "1" },
+  { seatNo: "7", studentId: "12857", prefix: "นางสาว", fullName: "นารีรัตน์ คนกลาง", grade: "ม.5", room: "1" },
+  { seatNo: "8", studentId: "12858", prefix: "นางสาว", fullName: "พรพรรณ ถวิลไพร", grade: "ม.5", room: "1" },
+  { seatNo: "9", studentId: "12860", prefix: "นางสาว", fullName: "วรรัตน์ แกะมา", grade: "ม.5", room: "1" },
+  { seatNo: "10", studentId: "12861", prefix: "นางสาว", fullName: "ศิรินญา หงษ์คำ", grade: "ม.5", room: "1" },
+  { seatNo: "11", studentId: "12914", prefix: "นาย", fullName: "ภัทรพล โมกศิริ", grade: "ม.5", room: "1" },
+  { seatNo: "12", studentId: "12957", prefix: "นาย", fullName: "เพชร พิมพ์ภูลาด", grade: "ม.5", room: "1" },
+  { seatNo: "13", studentId: "12962", prefix: "นางสาว", fullName: "กันยากร เมืองน้ำเที่ยง", grade: "ม.5", room: "1" },
+  { seatNo: "14", studentId: "12989", prefix: "นาย", fullName: "มนัญชัย หนูสวัสดิ์", grade: "ม.5", room: "1" },
+  { seatNo: "15", studentId: "12992", prefix: "นาย", fullName: "ศุภเกียรติ ศรีซุย", grade: "ม.5", room: "1" },
+  { seatNo: "16", studentId: "12998", prefix: "นางสาว", fullName: "กมลพรรณ ชัยชาญ", grade: "ม.5", room: "1" },
+  { seatNo: "17", studentId: "13001", prefix: "นางสาว", fullName: "จันทกานต์ แนวหาร", grade: "ม.5", room: "1" },
+  { seatNo: "18", studentId: "13004", prefix: "นางสาว", fullName: "ชนิตสิรี ใคร่ครวญ", grade: "ม.5", room: "1" },
+  { seatNo: "19", studentId: "13005", prefix: "นางสาว", fullName: "ชุติกาญจน์ ทองอุที", grade: "ม.5", room: "1" },
+  { seatNo: "20", studentId: "13012", prefix: "นางสาว", fullName: "สิดาพร แก้วสาระพัดนึก", grade: "ม.5", room: "1" },
+  { seatNo: "21", studentId: "13013", prefix: "นางสาว", fullName: "สุกัญญา บัวพันธุ์", grade: "ม.5", room: "1" },
+  { seatNo: "22", studentId: "13263", prefix: "นางสาว", fullName: "สิริกัญญา ผาสุข", grade: "ม.5", room: "1" },
+  { seatNo: "23", studentId: "13501", prefix: "นาย", fullName: "ศิวรักษ์ ศักดิ์อุบล", grade: "ม.5", room: "1" },
+  { seatNo: "24", studentId: "13674", prefix: "นางสาว", fullName: "สุภารัตน์ กลิ่นรื่น", grade: "ม.5", room: "1" },
+  { seatNo: "25", studentId: "13675", prefix: "นาย", fullName: "สราวุธ สีหาวงษ์", grade: "ม.5", room: "1" },
+  { seatNo: "26", studentId: "13676", prefix: "นางสาว", fullName: "สุภัทรา สีสุทำ", grade: "ม.5", room: "1" },
+  { seatNo: "27", studentId: "13677", prefix: "นาย", fullName: "ชัยวัฒน์ ไชยคิรินทร์", grade: "ม.5", room: "1" },
+  { seatNo: "28", studentId: "13678", prefix: "นาย", fullName: "จิตรกร อุดมชาลี", grade: "ม.5", room: "1" },
+  { seatNo: "29", studentId: "13711", prefix: "นางสาว", fullName: "จิรัฎฐ์ รักพร้า", grade: "ม.5", room: "1" },
+
+  // ห้อง 2 (23 คน)
+  { seatNo: "1", studentId: "12834", prefix: "นาย", fullName: "ณัฐวุฒิ สหะโต", grade: "ม.5", room: "2" },
+  { seatNo: "2", studentId: "12842", prefix: "นาย", fullName: "วรารัญ มะรี", grade: "ม.5", room: "2" },
+  { seatNo: "3", studentId: "12847", prefix: "นางสาว", fullName: "กวินธิดา ศรีปะโค", grade: "ม.5", room: "2" },
+  { seatNo: "4", studentId: "12852", prefix: "นางสาว", fullName: "โชติกา ดงแสนสุข", grade: "ม.5", room: "2" },
+  { seatNo: "5", studentId: "12864", prefix: "นางสาว", fullName: "สุกัญญา ศรีทาพุธ", grade: "ม.5", room: "2" },
+  { seatNo: "6", studentId: "12865", prefix: "นางสาว", fullName: "อมิตา วงค์ศรีชา", grade: "ม.5", room: "2" },
+  { seatNo: "7", studentId: "12869", prefix: "นางสาว", fullName: "ไอริสา จันทร์ปาน", grade: "ม.5", room: "2" },
+  { seatNo: "8", studentId: "12929", prefix: "นางสาว", fullName: "จันทการติ์ ศรีจันทร์", grade: "ม.5", room: "2" },
+  { seatNo: "9", studentId: "12936", prefix: "นางสาว", fullName: "ยุภาวดี ไกรสุข", grade: "ม.5", room: "2" },
+  { seatNo: "10", studentId: "12938", prefix: "นางสาว", fullName: "ศรันยา สินโพธิ์", grade: "ม.5", room: "2" },
+  { seatNo: "11", studentId: "12940", prefix: "นางสาว", fullName: "หนึ่งธิดา ทองอินทร์", grade: "ม.5", room: "2" },
+  { seatNo: "12", studentId: "12942", prefix: "นางสาว", fullName: "อิศวรา ใจเป็น", grade: "ม.5", room: "2" },
+  { seatNo: "13", studentId: "12949", prefix: "นาย", fullName: "ตะวัน ขาวแดง", grade: "ม.5", room: "2" },
+  { seatNo: "14", studentId: "12953", prefix: "นาย", fullName: "ปฏิภาณ ศรีแจ่ม", grade: "ม.5", room: "2" },
+  { seatNo: "15", studentId: "12960", prefix: "นาย", fullName: "สิทธิโชค ชมชื่น", grade: "ม.5", room: "2" },
+  { seatNo: "16", studentId: "12974", prefix: "นางสาว", fullName: "สุพรรณกัลยา แสนพันดร", grade: "ม.5", room: "2" },
+  { seatNo: "17", studentId: "13008", prefix: "นางสาว", fullName: "ภัทราพร อ้อยแขม", grade: "ม.5", room: "2" },
+  { seatNo: "18", studentId: "13251", prefix: "นาย", fullName: "ภูดนัย สุประภาดา", grade: "ม.5", room: "2" },
+  { seatNo: "19", studentId: "13494", prefix: "นางสาว", fullName: "สุกัลยา ปาเส", grade: "ม.5", room: "2" },
+  { seatNo: "20", studentId: "13510", prefix: "นางสาว", fullName: "เบญญาพา เตียรถ์วัฒนานนท์", grade: "ม.5", room: "2" },
+  { seatNo: "21", studentId: "13679", prefix: "นาย", fullName: "ชนะพล คำเขียว", grade: "ม.5", room: "2" },
+  { seatNo: "22", studentId: "13681", prefix: "นาย", fullName: "อดิเทพ พุฒเขียว", grade: "ม.5", room: "2" },
+  { seatNo: "23", studentId: "13713", prefix: "นาย", fullName: "ศักรินทร์ ทองคำดี", grade: "ม.5", room: "2" },
+
+  // ห้อง 3 (43 คน)
+  { seatNo: "1", studentId: "12695", prefix: "นางสาว", fullName: "อักษราภัค วงษ์ลา", grade: "ม.5", room: "3" },
+  { seatNo: "2", studentId: "12833", prefix: "นาย", fullName: "ณัฐพงศ์ โสมรักษ์", grade: "ม.5", room: "3" },
+  { seatNo: "3", studentId: "12838", prefix: "นาย", fullName: "ธรรมศักดิ์ วิชาศรี", grade: "ม.5", room: "3" },
+  { seatNo: "4", studentId: "12839", prefix: "นาย", fullName: "ธีร์ธวัช สาระกุล", grade: "ม.5", room: "3" },
+  { seatNo: "5", studentId: "12843", prefix: "นาย", fullName: "พิสิษฐ์ สุขสำราญ", grade: "ม.5", room: "3" },
+  { seatNo: "6", studentId: "12846", prefix: "นาย", fullName: "อานนทวัฒน์ ภักดีนพรัตน์", grade: "ม.5", room: "3" },
+  { seatNo: "7", studentId: "12867", prefix: "นางสาว", fullName: "อารียา รัตนวรรณ", grade: "ม.5", room: "3" },
+  { seatNo: "8", studentId: "12870", prefix: "นาย", fullName: "กิตติศักดิ์ สิงห์ชาญ", grade: "ม.5", room: "3" },
+  { seatNo: "9", studentId: "12883", prefix: "นาย", fullName: "ธนาธิป แสนพลี", grade: "ม.5", room: "3" },
+  { seatNo: "10", studentId: "12885", prefix: "นาย", fullName: "ปฏิพล ศรีสินธ์", grade: "ม.5", room: "3" },
+  { seatNo: "11", studentId: "12894", prefix: "นางสาว", fullName: "ชาลิสา บุตรกันหา", grade: "ม.5", room: "3" },
+  { seatNo: "12", studentId: "12897", prefix: "นางสาว", fullName: "ธนวรรณ เรืองวิเศษ", grade: "ม.5", room: "3" },
+  { seatNo: "13", studentId: "12898", prefix: "นางสาว", fullName: "ธัญชนก พระสว่าง", grade: "ม.5", room: "3" },
+  { seatNo: "14", studentId: "12900", prefix: "นางสาว", fullName: "นิตยา ประกาเสติ", grade: "ม.5", room: "3" },
+  { seatNo: "15", studentId: "12901", prefix: "นางสาว", fullName: "นิธินันท์ บุดดาซุย", grade: "ม.5", room: "3" },
+  { seatNo: "16", studentId: "12917", prefix: "นาย", fullName: "ภูตะวัน แซ่เตียว", grade: "ม.5", room: "3" },
+  { seatNo: "17", studentId: "12920", prefix: "นาย", fullName: "วรรณชนะ นาคะปักษิณ", grade: "ม.5", room: "3" },
+  { seatNo: "18", studentId: "12928", prefix: "นางสาว", fullName: "กัลยรัตน์ สวนลา", grade: "ม.5", room: "3" },
+  { seatNo: "19", studentId: "12948", prefix: "นาย", fullName: "โชเดชา สมสีดา", grade: "ม.5", room: "3" },
+  { seatNo: "20", studentId: "12969", prefix: "นางสาว", fullName: "นิธิวดี เรืองวิเศษ", grade: "ม.5", room: "3" },
+  { seatNo: "21", studentId: "12972", prefix: "นางสาว", fullName: "มุฑิตา ซ้อนซุย", grade: "ม.5", room: "3" },
+  { seatNo: "22", studentId: "12976", prefix: "นาย", fullName: "เมธาสิทธิ์ ถวิลอำพันธ์", grade: "ม.5", room: "3" },
+  { seatNo: "23", studentId: "12981", prefix: "นาย", fullName: "ธีรภัทร เหนาตีบ", grade: "ม.5", room: "3" },
+  { seatNo: "24", studentId: "12988", prefix: "นาย", fullName: "ภานุวัฒน์ ภวังคาม", grade: "ม.5", room: "3" },
+  { seatNo: "25", studentId: "12990", prefix: "นาย", fullName: "วชิรากร แพงระรอน", grade: "ม.5", room: "3" },
+  { seatNo: "26", studentId: "12993", prefix: "นาย", fullName: "สิริชัย เก่งสกุล", grade: "ม.5", room: "3" },
+  { seatNo: "27", studentId: "12995", prefix: "นาย", fullName: "อานนท์ บัวหอม", grade: "ม.5", room: "3" },
+  { seatNo: "28", studentId: "12999", prefix: "นางสาว", fullName: "กานต์ธิดา รัตนพลแสน", grade: "ม.5", room: "3" },
+  { seatNo: "29", studentId: "13006", prefix: "นางสาว", fullName: "นฤมล จันทราช", grade: "ม.5", room: "3" },
+  { seatNo: "30", studentId: "13007", prefix: "นางสาว", fullName: "นิพาภรณ์ มีศิลชัย", grade: "ม.5", room: "3" },
+  { seatNo: "31", studentId: "13016", prefix: "นาย", fullName: "เดชฑะณะ อินธิแสน", grade: "ม.5", room: "3" },
+  { seatNo: "32", studentId: "13252", prefix: "นาย", fullName: "ปัณณธร เอกราช", grade: "ม.5", room: "3" },
+  { seatNo: "33", studentId: "13682", prefix: "นางสาว", fullName: "ภัทรธิดา มูลตรีสา", grade: "ม.5", room: "3" },
+  { seatNo: "34", studentId: "13683", prefix: "นางสาว", fullName: "ปรียะดา บุรีนอก", grade: "ม.5", room: "3" },
+  { seatNo: "35", studentId: "13684", prefix: "นางสาว", fullName: "รุ่งลดา สูงเรือง", grade: "ม.5", room: "3" },
+  { seatNo: "36", studentId: "13685", prefix: "นาย", fullName: "สุรกานต์ พาแกดำ", grade: "ม.5", room: "3" },
+  { seatNo: "37", studentId: "13686", prefix: "นางสาว", fullName: "พิมพกานต์ คำภาคย์", grade: "ม.5", room: "3" },
+  { seatNo: "38", studentId: "13687", prefix: "นาย", fullName: "ธนกร คำบาล", grade: "ม.5", room: "3" },
+  { seatNo: "39", studentId: "13693", prefix: "นาย", fullName: "ณัฐพล ไกรค้างพลู", grade: "ม.5", room: "3" },
+  { seatNo: "40", studentId: "13701", prefix: "นาย", fullName: "กฤษณพงศ์ อินทร์กง", grade: "ม.5", room: "3" },
+  { seatNo: "41", studentId: "13707", prefix: "นางสาว", fullName: "นาตาลี สทีน", grade: "ม.5", room: "3" },
+  { seatNo: "42", studentId: "13709", prefix: "นาย", fullName: "ชลนกร แสนบุญ", grade: "ม.5", room: "3" },
+  { seatNo: "43", studentId: "13928", prefix: "นางสาว", fullName: "วนิดา สิงห์ขอนอาจ", grade: "ม.5", room: "3" },
+
+  // ห้อง 4 (37 คน)
+  { seatNo: "1", studentId: "12620", prefix: "นางสาว", fullName: "สุพรรณษา กุลาสา", grade: "ม.5", room: "4" },
+  { seatNo: "2", studentId: "12848", prefix: "นางสาว", fullName: "กัญญาวีร์ วรรณคีรี", grade: "ม.5", room: "4" },
+  { seatNo: "3", studentId: "12863", prefix: "นางสาว", fullName: "สิริน สมขัง", grade: "ม.5", room: "4" },
+  { seatNo: "4", studentId: "12874", prefix: "นาย", fullName: "ทัศพล สุภา", grade: "ม.5", room: "4" },
+  { seatNo: "5", studentId: "12877", prefix: "นาย", fullName: "ธนภัทร เย็นวัฒนา", grade: "ม.5", room: "4" },
+  { seatNo: "6", studentId: "12880", prefix: "นาย", fullName: "ธนากร กงกาเรียน", grade: "ม.5", room: "4" },
+  { seatNo: "7", studentId: "12890", prefix: "นาย", fullName: "ภูริภัทร ไชยคำภา", grade: "ม.5", room: "4" },
+  { seatNo: "8", studentId: "12892", prefix: "นางสาว", fullName: "ขวัญจิรา รัตนปัญญา", grade: "ม.5", room: "4" },
+  { seatNo: "9", studentId: "12896", prefix: "นางสาว", fullName: "ฐิติพร แก้วนิล", grade: "ม.5", room: "4" },
+  { seatNo: "10", studentId: "12905", prefix: "นางสาว", fullName: "พิมพ์รภัทร สมฤดี", grade: "ม.5", room: "4" },
+  { seatNo: "11", studentId: "12911", prefix: "นาย", fullName: "ธรรมาธิป วรรณหอม", grade: "ม.5", room: "4" },
+  { seatNo: "12", studentId: "12922", prefix: "นาย", fullName: "สิทธิพร อ่อนตาจันทร์", grade: "ม.5", room: "4" },
+  { seatNo: "13", studentId: "12932", prefix: "นางสาว", fullName: "พิชิตา ตรุษฎี", grade: "ม.5", room: "4" },
+  { seatNo: "14", studentId: "12933", prefix: "นางสาว", fullName: "พิมพ์นิภา พิมพ์สุด", grade: "ม.5", room: "4" },
+  { seatNo: "15", studentId: "12937", prefix: "นางสาว", fullName: "รวิภา ผาไธสงค์", grade: "ม.5", room: "4" },
+  { seatNo: "16", studentId: "12945", prefix: "นาย", fullName: "จิรพันธุ์ นามแก้ว", grade: "ม.5", room: "4" },
+  { seatNo: "17", studentId: "12966", prefix: "นางสาว", fullName: "จิรัชญา อารีย์สนั่น", grade: "ม.5", room: "4" },
+  { seatNo: "18", studentId: "12967", prefix: "นางสาว", fullName: "ธนารีย์ สาวงค์", grade: "ม.5", room: "4" },
+  { seatNo: "19", studentId: "12968", prefix: "นางสาว", fullName: "นริศรา บุตรปาน", grade: "ม.5", room: "4" },
+  { seatNo: "20", studentId: "12973", prefix: "นางสาว", fullName: "สุดา ดอนเมืองพรม", grade: "ม.5", room: "4" },
+  { seatNo: "21", studentId: "12986", prefix: "นาย", fullName: "ภัทรดนย์ พาพักดี", grade: "ม.5", room: "4" },
+  { seatNo: "22", studentId: "12991", prefix: "นาย", fullName: "ศตวรรษ แก้วหิน", grade: "ม.5", room: "4" },
+  { seatNo: "23", studentId: "12997", prefix: "นาย", fullName: "อิทธิกร แก้วระวัง", grade: "ม.5", room: "4" },
+  { seatNo: "24", studentId: "13010", prefix: "นางสาว", fullName: "ศศิวิมล บุญทอด", grade: "ม.5", room: "4" },
+  { seatNo: "25", studentId: "13072", prefix: "นาย", fullName: "จตุภัทร์ จันทะนาม", grade: "ม.5", room: "4" },
+  { seatNo: "26", studentId: "13503", prefix: "นาย", fullName: "ยศพร เจริญพร", grade: "ม.5", room: "4" },
+  { seatNo: "27", studentId: "13680", prefix: "นางสาว", fullName: "ตระกาลฝัน เอื่อมอินทร์", grade: "ม.5", room: "4" },
+  { seatNo: "28", studentId: "13688", prefix: "นางสาว", fullName: "ปัณธิตา แก้วพิลา", grade: "ม.5", room: "4" },
+  { seatNo: "29", studentId: "13689", prefix: "นางสาว", fullName: "อริสา ขานดา", grade: "ม.5", room: "4" },
+  { seatNo: "30", studentId: "13690", prefix: "นาย", fullName: "นรวิชญ์ รังรื่น", grade: "ม.5", room: "4" },
+  { seatNo: "31", studentId: "13691", prefix: "นางสาว", fullName: "ณัฐรัตน์ แพไธสง", grade: "ม.5", room: "4" },
+  { seatNo: "32", studentId: "13692", prefix: "นาย", fullName: "พีรทัต คำสาลา", grade: "ม.5", room: "4" },
+  { seatNo: "33", studentId: "13694", prefix: "นางสาว", fullName: "พัชริดา นาระทำ", grade: "ม.5", room: "4" },
+  { seatNo: "34", studentId: "13695", prefix: "นางสาว", fullName: "วรัทยา แพไธสง", grade: "ม.5", room: "4" },
+  { seatNo: "35", studentId: "13696", prefix: "นางสาว", fullName: "ศิริพา พลเยี่ยม", grade: "ม.5", room: "4" },
+  { seatNo: "36", studentId: "13697", prefix: "นางสาว", fullName: "ภัทรานิษฐ์ ชัยยะ", grade: "ม.5", room: "4" },
+  { seatNo: "37", studentId: "13705", prefix: "นาย", fullName: "ธรรมราช สร้อยสน", grade: "ม.5", room: "4" }
 ];
