@@ -84,7 +84,7 @@ function renderStage2Task(isReadOnly = false) {
   stage2SelectedIdx = null;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-8 shadow-2xl border-2 border-rose-400 max-w-4xl mx-auto transition-all">
+    <div class="glass-card rounded-3xl p-5 md:p-8 max-w-4xl mx-auto transition-all">
       ${stage2IsReviewMode && !isReadOnly ? `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
           <i class="fas fa-redo-alt text-indigo-600"></i>

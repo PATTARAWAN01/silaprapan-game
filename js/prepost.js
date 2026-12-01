@@ -91,7 +91,7 @@ function renderTestQuestion() {
   const timeText = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 ${isPre ? "border-indigo-300" : "border-emerald-300"} max-w-3xl mx-auto">
+    <div class="glass-card rounded-3xl p-6 md:p-8 max-w-3xl mx-auto">
       <!-- Top Bar -->
       <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-gray-200 mb-5">
         <div>

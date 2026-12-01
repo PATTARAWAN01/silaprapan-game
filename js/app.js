@@ -168,17 +168,17 @@ function updateNavHeaderUI() {
 
       navUser.classList.remove("hidden");
       navUser.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-amber-300 shadow-md text-xs font-bold">
-          <span class="text-amber-950 flex items-center flex-wrap gap-1">
-            <i class="fas fa-user-circle text-amber-600"></i>${student.prefix}${student.fullName}
+        <div class="flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200/90 shadow-sm text-xs font-semibold">
+          <span class="text-slate-800 flex items-center flex-wrap gap-1">
+            <i class="fas fa-user-circle text-indigo-600"></i>${student.prefix}${student.fullName}
             ${subTag}
           </span>
-          <span class="text-red-500 font-extrabold"><i class="fas fa-heart"></i> ${student.hearts ?? 10}</span>
-          <span class="text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full"><i class="fas fa-coins text-amber-500 mr-1"></i>${(student.score || 0).toLocaleString()}</span>
+          <span class="text-rose-500 font-bold"><i class="fas fa-heart"></i> ${student.hearts ?? 10}</span>
+          <span class="text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold"><i class="fas fa-coins text-amber-500 mr-1"></i>${(student.score || 0).toLocaleString()}</span>
           <button
             onclick="handleStudentLogout()"
             title="ออกจากระบบ"
-            class="ml-1 text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded-full transition-all cursor-pointer border border-rose-200">
+            class="ml-0.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded-full transition-all cursor-pointer border border-slate-200 hover:border-rose-200">
             <i class="fas fa-sign-out-alt"></i> ออก
           </button>
         </div>
@@ -226,13 +226,13 @@ function switchLoginTab(tab) {
   if (tab === "guest") {
     if (loginForm) loginForm.classList.add("hidden");
     if (guestForm) guestForm.classList.remove("hidden");
-    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5";
-    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold text-amber-900 hover:bg-white/70 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-700 hover:bg-white/80 transition-all cursor-pointer flex items-center justify-center gap-1.5";
   } else {
     if (guestForm) guestForm.classList.add("hidden");
     if (loginForm) loginForm.classList.remove("hidden");
-    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5";
-    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-extrabold text-amber-900 hover:bg-white/70 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnLogin) btnLogin.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5";
+    if (btnGuest) btnGuest.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-700 hover:bg-white/80 transition-all cursor-pointer flex items-center justify-center gap-1.5";
   }
 }
 
@@ -515,135 +515,147 @@ function renderStageSelectionHub() {
 
   hubContainer.innerHTML = `
     <div class="max-w-5xl mx-auto space-y-6 py-2">
-      <!-- Banner -->
-      <div class="relative bg-white/85 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl border-2 border-amber-300/80">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider mb-1 shadow-sm">
-              <i class="fas fa-map-marked-alt text-amber-600"></i> แผนที่ภารกิจ 3 ด่าน (${student.userType === "guest" ? `บุคคลทั่วไป • รหัส ${student.studentId}` : `ปีการศึกษา ${student.academicYear}`})
+      <!-- Modern Hero Banner -->
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-violet-500 to-amber-400"></div>
+        <div class="p-6 md:p-8">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-bold mb-2">
+                <i class="fas fa-map-marked-alt text-indigo-500"></i> แผนที่ภารกิจ 3 ด่าน (${student.userType === "guest" ? `บุคคลทั่วไป • รหัส ${student.studentId}` : `ปีการศึกษา ${student.academicYear}`})
+              </div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                แผนที่ภารกิจสะสมชิ้นส่วนศิลาประพันธ์
+              </h2>
             </div>
-            <h2 class="text-2xl md:text-3xl font-black text-amber-950">
-              แผนที่ภารกิจสะสมชิ้นส่วนศิลาประพันธ์
-            </h2>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="bg-indigo-50/80 px-4 py-2 rounded-2xl border border-indigo-200/80 text-center">
+                <span class="text-[11px] text-indigo-600 font-semibold block">ก่อนเรียน</span>
+                <span class="text-lg font-extrabold text-indigo-950 font-mono">${student.preTest?.score ?? 0}/15</span>
+              </div>
+              <div class="bg-emerald-50/80 px-4 py-2 rounded-2xl border border-emerald-200/80 text-center">
+                <span class="text-[11px] text-emerald-700 font-semibold block">หลังเรียน</span>
+                <span class="text-lg font-extrabold text-emerald-950 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "รอทำหลังด่าน 3"}</span>
+              </div>
+              <div class="bg-amber-50/80 px-4 py-2 rounded-2xl border border-amber-200/80 text-center">
+                <span class="text-[11px] text-amber-700 font-semibold block">ความก้าวหน้า</span>
+                <span class="text-lg font-extrabold text-amber-600 font-mono">${progressPercent}%</span>
+              </div>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-200 text-center">
-              <span class="text-[11px] text-indigo-700 font-bold block">ก่อนเรียน</span>
-              <span class="text-lg font-black text-indigo-900 font-mono">${student.preTest?.score ?? 0}/15</span>
-            </div>
-            <div class="bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-200 text-center">
-              <span class="text-[11px] text-emerald-700 font-bold block">หลังเรียน</span>
-              <span class="text-lg font-black text-emerald-900 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "รอทำหลังด่าน 3"}</span>
-            </div>
-            <div class="bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200 text-center">
-              <span class="text-[11px] text-amber-900 font-bold block">ความก้าวหน้า</span>
-              <span class="text-lg font-black text-amber-600 font-mono">${progressPercent}%</span>
-            </div>
+          <div class="w-full bg-slate-100 h-3.5 rounded-full p-0.5 border border-slate-200/80 mb-3 overflow-hidden">
+            <div 
+              class="bg-gradient-to-r from-indigo-600 via-violet-500 to-amber-400 h-full rounded-full transition-all duration-700" 
+              style="width: ${progressPercent}%"></div>
           </div>
-        </div>
 
-        <div class="w-full bg-amber-100 h-4 rounded-full p-0.5 border border-amber-300 shadow-inner mb-3 overflow-hidden">
-          <div 
-            class="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 h-full rounded-full transition-all duration-700 shadow-md" 
-            style="width: ${progressPercent}%"></div>
+          <p class="text-xs text-slate-500">
+            สะสมชิ้นส่วนศิลาประพันธ์แล้ว: <strong class="text-indigo-900 font-bold">${completedCount} / 3 ชิ้น</strong>
+            • ด่านที่ผ่านแล้วสามารถกดเข้ามา <strong class="text-slate-700">เล่นทบทวนซ้ำ</strong> หรือ <strong class="text-slate-700">ดูเฉลย</strong> ได้ตลอดเวลาโดยยึดสถิติครั้งแรกไว้เสมอ
+          </p>
         </div>
-
-        <p class="text-xs text-gray-600">
-          สะสมชิ้นส่วนศิลาประพันธ์แล้ว: <strong class="text-amber-900 font-bold">${completedCount} / 3 ชิ้น</strong>
-          (ด่านที่ผ่านแล้วสามารถกดเข้ามา <strong>เล่นทบทวนซ้ำ</strong> หรือ <strong>ดูเฉลย</strong> ได้ตลอดเวลา โดยระบบจะยึดสถิติการเล่นจบครั้งแรกไว้เสมอ)
-        </p>
       </div>
 
-      <!-- 3 Stage Cards -->
+      <!-- 3 Modern Stage Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        <!-- CARD 1 (ผังผูกพันฉันทลักษณ์) -->
+        <!-- CARD 1 -->
         <div 
           onclick="playSpecificStage(1)"
-          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 1 ? "border-emerald-400 hover:border-emerald-500" : "border-gray-200 opacity-50"}">
+          class="group glass-card rounded-3xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 1 ? "hover:border-indigo-300" : "opacity-55"}">
           <div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-emerald-500/30">
-                1
+            <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+            <div class="p-6">
+              <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-emerald-500/25">
+                  1
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[0] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 1 ? "bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[0] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 1 ? "✨ กำลังลุย" : "🔒 รอปลดล็อก"}
+                </span>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[0] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 1 ? "bg-emerald-400 text-emerald-950 border-emerald-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
-                ${tablets[0] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 1 ? "⏳ กำลังลุย" : "🔒 รอปลดล็อก"}
-              </span>
-            </div>
 
-            <h3 class="text-xl font-black text-emerald-950 mb-1 group-hover:text-emerald-600 transition-colors">
-              ด่านที่ 1: ผังผูกพันฉันทลักษณ์
-            </h3>
-            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-              ลากเส้นตรงฉาก SVG เชื่อมโยงสัมผัสบังคับ 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 1
-            </p>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-emerald-700 transition-colors">
+                ด่านที่ 1: ผังผูกพันฉันทลักษณ์
+              </h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                ลากเส้นตรงฉาก SVG เชื่อมโยงสัมผัสบังคับ 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 1
+              </p>
+            </div>
           </div>
 
-          <div class="flex justify-between items-center pt-3 border-t border-emerald-100 text-xs font-bold">
-            <span class="text-emerald-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage1 || 0).toLocaleString()}</span>
-            <span class="bg-emerald-500 group-hover:bg-emerald-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${tablets[0] ? 'เล่นทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+          <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
+            <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage1 || 0).toLocaleString()}</span>
+            <span class="bg-emerald-600 group-hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
+              ${tablets[0] ? 'ทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
 
-        <!-- CARD 2 (เรียงร้อยบทร้อยกรอง) -->
+        <!-- CARD 2 -->
         <div 
           onclick="playSpecificStage(2)"
-          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 2 ? "border-indigo-400 hover:border-indigo-500" : "border-gray-200 opacity-50"}">
+          class="group glass-card rounded-3xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 2 ? "hover:border-indigo-300" : "opacity-55"}">
           <div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-500/30">
-                2
+            <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 to-blue-500"></div>
+            <div class="p-6">
+              <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-indigo-500/25">
+                  2
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[1] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 2 ? "bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[1] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 2 ? "✨ กำลังลุย" : "🔒 รอปลดล็อก"}
+                </span>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[1] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 2 ? "bg-indigo-400 text-indigo-950 border-indigo-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
-                ${tablets[1] ? "🏆 ผ่านแล้ว (ทบทวนได้)" : stage === 2 ? "⏳ กำลังลุย" : "🔒 รอปลดล็อก"}
-              </span>
-            </div>
 
-            <h3 class="text-xl font-black text-indigo-950 mb-1 group-hover:text-indigo-600 transition-colors">
-              ด่านที่ 2: เรียงร้อยบทร้อยกรอง
-            </h3>
-            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-              ลากวางหรือกดแตะสลับวรรคคำประพันธ์ 8 วรรค 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 2
-            </p>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-indigo-700 transition-colors">
+                ด่านที่ 2: เรียงร้อยบทร้อยกรอง
+              </h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                ลากวางหรือกดแตะสลับวรรคคำประพันธ์ 8 วรรค 4 ข้อ สะสมชิ้นส่วนศิลาชิ้นที่ 2
+              </p>
+            </div>
           </div>
 
-          <div class="flex justify-between items-center pt-3 border-t border-indigo-100 text-xs font-bold">
-            <span class="text-indigo-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage2 || 0).toLocaleString()}</span>
-            <span class="bg-indigo-500 group-hover:bg-indigo-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${tablets[1] ? 'เล่นทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+          <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
+            <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${(stageScores.stage2 || 0).toLocaleString()}</span>
+            <span class="bg-indigo-600 group-hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
+              ${tablets[1] ? 'ทบทวน / เฉลย <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
 
-        <!-- CARD 3 (จารึกคำประพันธ์ลงผลึก) -->
+        <!-- CARD 3 -->
         <div 
           onclick="playSpecificStage(3)"
-          class="group bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border-2 transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 3 ? "border-purple-400 hover:border-purple-500" : "border-gray-200 opacity-50"}">
+          class="group glass-card rounded-3xl overflow-hidden transition-all duration-300 transform hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between ${stage >= 3 ? "hover:border-violet-300" : "opacity-55"}">
           <div>
-            <div class="flex justify-between items-start mb-4">
-              <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-purple-500/30">
-                3
+            <div class="h-1.5 w-full bg-gradient-to-r from-violet-600 to-amber-400"></div>
+            <div class="p-6">
+              <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-violet-500/25">
+                  3
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${tablets[2] ? "bg-emerald-50 text-emerald-700 border-emerald-200" : stage === 3 ? "bg-violet-50 text-violet-700 border-violet-200 animate-pulse" : "bg-slate-100 text-slate-400 border-slate-200"}">
+                  ${tablets[2] ? "💎 ส่งแล้ว (ทบทวนได้)" : stage === 3 ? "✨ ด่านสุดท้าย" : "🔒 รอปลดล็อก"}
+                </span>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-black border shadow-sm ${tablets[2] ? "bg-emerald-100 text-emerald-800 border-emerald-300" : stage === 3 ? "bg-purple-400 text-purple-950 border-purple-300 animate-pulse" : "bg-gray-100 text-gray-400 border-gray-200"}">
-                ${tablets[2] ? "💎 ส่งแล้ว (ทบทวนได้)" : stage === 3 ? "⏳ ด่านสุดท้าย" : "🔒 รอปลดล็อก"}
-              </span>
-            </div>
 
-            <h3 class="text-xl font-black text-purple-950 mb-1 group-hover:text-purple-600 transition-colors">
-              ด่านที่ 3: จารึกคำประพันธ์ลงผลึก
-            </h3>
-            <p class="text-xs text-gray-600 mb-6 leading-relaxed">
-              สุ่มโจทย์แต่งคำประพันธ์ส่งครูตรวจ (เต็ม 1,200) แล้วทำแบบทดสอบหลังเรียนทันที
-            </p>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5 group-hover:text-violet-700 transition-colors">
+                ด่านที่ 3: จารึกคำประพันธ์ลงผลึก
+              </h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                สุ่มโจทย์แต่งคำประพันธ์ส่งครูตรวจ (เต็ม 1,200) แล้วทำแบบทดสอบหลังเรียนทันที
+              </p>
+            </div>
           </div>
 
-          <div class="flex justify-between items-center pt-3 border-t border-purple-100 text-xs font-bold">
-            <span class="text-purple-800"><i class="fas fa-coins text-amber-500 mr-1"></i>${student.stage3Submission?.graded ? (stageScores.stage3 || 0).toLocaleString() : (student.stage3Submission?.submitted ? "รอครูตรวจ" : "0")}</span>
-            <span class="bg-purple-500 group-hover:bg-purple-600 text-white px-3.5 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5 font-extrabold">
-              ${tablets[2] ? 'ดูงาน / ฝึกแต่งเพิ่ม <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
+          <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
+            <span class="text-slate-700"><i class="fas fa-coins text-amber-500 mr-1"></i>${student.stage3Submission?.graded ? (stageScores.stage3 || 0).toLocaleString() : (student.stage3Submission?.submitted ? "รอครูตรวจ" : "0")}</span>
+            <span class="bg-gradient-to-r from-violet-600 to-indigo-600 group-hover:from-violet-700 group-hover:to-indigo-700 text-white px-3.5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 font-bold">
+              ${tablets[2] ? 'ดูงาน / ฝึกเพิ่ม <i class="fas fa-redo"></i>' : 'เข้าเล่นด่านนี้ <i class="fas fa-arrow-right"></i>'}
             </span>
           </div>
         </div>
@@ -1030,7 +1042,7 @@ function renderKnowledgeHubTabs() {
     <button 
       onclick="selectKnowledgeTab('${k.id}')" 
       id="kTab_${k.id}"
-      class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 cursor-pointer ${idx === 0 ? "bg-amber-500 text-white shadow-md" : "bg-amber-100/70 text-amber-900 hover:bg-amber-200"}">
+      class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 cursor-pointer ${idx === 0 ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20" : "bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80"}">
       <i class="fas ${k.icon}"></i> ${k.title}
     </button>
   `).join("");
@@ -1043,9 +1055,9 @@ function selectKnowledgeTab(id) {
     const tab = document.getElementById(`kTab_${k.id}`);
     if (!tab) return;
     if (k.id === id) {
-      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-500 text-white shadow-md cursor-pointer";
+      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20 cursor-pointer";
     } else {
-      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-amber-100/70 text-amber-900 hover:bg-amber-200 cursor-pointer";
+      tab.className = "px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all text-left flex items-center gap-2 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 cursor-pointer";
     }
   });
 
@@ -1096,7 +1108,7 @@ async function renderDashboard() {
   container.innerHTML = `
     <div class="max-w-6xl mx-auto space-y-6">
       ${current ? `
-        <div class="bg-gradient-to-r ${isCurrentGuest ? "from-indigo-500 via-indigo-600 to-purple-700 border-indigo-300" : "from-amber-500 via-amber-600 to-amber-700 border-amber-300"} text-white rounded-3xl p-6 shadow-xl border-2 flex flex-col lg:flex-row justify-between items-center gap-4">
+        <div class="bg-gradient-to-r ${isCurrentGuest ? "from-violet-600 via-indigo-600 to-blue-600" : "from-indigo-700 via-indigo-600 to-violet-600"} text-white rounded-3xl p-6 shadow-xl shadow-indigo-950/15 border border-indigo-400/40 flex flex-col lg:flex-row justify-between items-center gap-4">
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-3xl shadow-inner">
               ${isCurrentGuest ? "🌍" : "🧙‍♂️"}
@@ -1137,44 +1149,44 @@ async function renderDashboard() {
         </div>
       ` : ""}
 
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-xl border-2 border-amber-300">
+      <div class="glass-card rounded-3xl p-6">
         <!-- Leaderboard Mode Switcher -->
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-amber-100">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-200/80">
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
               onclick="gameState.dashboardMode = 'school'; renderDashboard();"
-              class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${!showingGuests ? "bg-amber-500 text-white shadow-md" : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"}">
+              class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${!showingGuests ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20" : "bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200"}">
               <i class="fas fa-school"></i> นักเรียนในโรงเรียน ปี ${activeYear} (${students.length})
             </button>
             <button
               type="button"
               onclick="gameState.dashboardMode = 'guest'; renderDashboard();"
-              class="px-4 py-2 rounded-xl text-xs md:text-sm font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${showingGuests ? "bg-indigo-600 text-white shadow-md" : "bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200"}">
+              class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${showingGuests ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20" : "bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200"}">
               <i class="fas fa-globe"></i> บุคคลทั่วไป (${guests.length})
             </button>
           </div>
 
           ${!showingGuests ? `
             <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-gray-600">กรองห้องเรียน:</label>
+              <label class="text-xs font-bold text-slate-600">กรองห้องเรียน:</label>
               <select
                 onchange="gameState.dashboardRoomFilter = this.value; renderDashboard();"
-                class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-bold outline-none cursor-pointer">
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold outline-none cursor-pointer focus:border-indigo-500">
                 <option value="ALL" ${gameState.dashboardRoomFilter === "ALL" ? "selected" : ""}>ทุกห้อง (${students.length} คน)</option>
                 ${rooms.map(r => `<option value="${r}" ${String(gameState.dashboardRoomFilter) === r ? "selected" : ""}>ห้อง ${r}</option>`).join("")}
               </select>
             </div>
           ` : `
-            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200/80">
               <i class="fas fa-users mr-1"></i> ตารางอันดับบุคคลทั่วไป (ยึดสถิติครั้งแรก)
             </span>
           `}
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-amber-200">
-          <table class="w-full text-sm text-left text-gray-700">
-            <thead class="text-xs ${showingGuests ? "text-indigo-950 bg-indigo-100" : "text-amber-950 bg-amber-100"} uppercase font-extrabold">
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/90">
+          <table class="w-full text-sm text-left text-slate-700">
+            <thead class="text-xs text-indigo-950 bg-indigo-50/90 uppercase font-bold">
               <tr>
                 <th class="px-3 py-3 border-b text-center">อันดับ</th>
                 <th class="px-3 py-3 border-b">ชื่อ-สกุล</th>
@@ -1318,9 +1330,9 @@ function showToast(message, type = "info") {
   if (!container) return;
 
   const toast = document.createElement("div");
-  let bgClass = "bg-amber-900 text-white border-amber-600";
-  if (type === "success") bgClass = "bg-emerald-800 text-white border-emerald-500";
-  if (type === "error") bgClass = "bg-red-800 text-white border-red-500";
+  let bgClass = "bg-indigo-900 text-white border-indigo-500";
+  if (type === "success") bgClass = "bg-emerald-700 text-white border-emerald-400";
+  if (type === "error") bgClass = "bg-rose-700 text-white border-rose-400";
   if (type === "warning") bgClass = "bg-amber-600 text-white border-amber-300";
 
   toast.className = `p-4 rounded-2xl border-2 shadow-2xl text-sm font-bold flex items-center gap-3 transition-all duration-300 transform translate-y-4 opacity-0 ${bgClass}`;

@@ -23,13 +23,13 @@ function promptAdminPassword() {
   if (!container) return;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-2 border-amber-300 max-w-md mx-auto text-center my-8">
-      <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-700 text-2xl shadow-inner border border-amber-300">
+    <div class="glass-card rounded-3xl p-8 max-w-md mx-auto text-center my-8 animate-scale-up">
+      <div class="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-indigo-600 text-2xl shadow-sm border border-indigo-200/80">
         <i class="fas fa-user-shield"></i>
       </div>
 
-      <h3 class="text-2xl font-extrabold text-amber-950 mb-2">เข้าสู่ระบบหลังบ้านสำหรับครู</h3>
-      <p class="text-xs text-gray-500 mb-6">กรุณาระบุรหัสผ่านเข้าใช้งานระบบจัดการรายชื่อนักเรียน ปีการศึกษา และผลคะแนน</p>
+      <h3 class="text-2xl font-extrabold text-slate-900 mb-2">เข้าสู่ระบบหลังบ้านสำหรับครู</h3>
+      <p class="text-xs text-slate-500 mb-6">กรุณาระบุรหัสผ่านเข้าใช้งานระบบจัดการรายชื่อนักเรียน ปีการศึกษา และผลคะแนน</p>
 
       <form onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
@@ -38,13 +38,13 @@ function promptAdminPassword() {
             id="adminPasswordInput"
             placeholder="ป้อนรหัสผ่าน..."
             required
-            class="w-full p-4 rounded-xl border-2 border-amber-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-300 text-center text-lg font-bold tracking-widest text-amber-950 transition-all outline-none"
+            class="w-full p-4 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 text-center text-lg font-bold tracking-widest text-indigo-950 transition-all outline-none"
           />
         </div>
 
         <button 
           type="submit"
-          class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold p-4 rounded-xl shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95">
+          class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold p-4 rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95">
           <i class="fas fa-key"></i> ยืนยันรหัสผ่าน
         </button>
       </form>
@@ -135,35 +135,35 @@ async function renderAdminDashboard() {
   const completedAllCount = playedStudents.filter(s => s.postTest?.completed).length;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 md:p-8 shadow-2xl border-2 border-amber-300 max-w-7xl mx-auto my-4">
+    <div class="glass-card rounded-3xl p-5 md:p-8 max-w-7xl mx-auto my-4">
       <!-- Admin Header -->
-      <div class="flex flex-wrap justify-between items-center pb-5 border-b border-amber-200 gap-4 mb-6">
+      <div class="flex flex-wrap justify-between items-center pb-5 border-b border-slate-200/80 gap-4 mb-6">
         <div>
-          <h2 class="text-2xl font-extrabold text-amber-950 flex items-center gap-2">
-            <i class="fas fa-tasks text-amber-600"></i> แผงจัดการระบบหลังบ้าน (Teacher Dashboard)
+          <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fas fa-tasks text-indigo-600"></i> แผงจัดการระบบหลังบ้าน (Teacher Dashboard)
           </h2>
-          <p class="text-xs text-gray-500 mt-1">จัดการรายชื่อนักเรียนแยกตามปีการศึกษา ตรวจคำประพันธ์ด่านที่ 3 และส่งออกคะแนนก่อนเรียน-หลังเรียน</p>
+          <p class="text-xs text-slate-500 mt-1">จัดการรายชื่อนักเรียนแยกตามปีการศึกษา ตรวจคำประพันธ์ด่านที่ 3 และส่งออกคะแนนก่อนเรียน-หลังเรียน</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
           <button 
             onclick="openRosterImportModal()" 
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-sm cursor-pointer">
             <i class="fas fa-file-csv"></i> นำเข้ารายชื่อ CSV (ปีการศึกษา)
           </button>
           <button 
             onclick="exportAdminReportCSV()" 
-            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md cursor-pointer">
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-sm cursor-pointer">
             <i class="fas fa-download"></i> ส่งออกผลคะแนน (CSV/Excel)
           </button>
           <button 
             onclick="openFirebaseConfigModal()" 
-            class="bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-300 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+            class="bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
             <i class="fas fa-database"></i> Firebase
           </button>
           <button 
             onclick="isAdminAuthenticated = false; promptAdminPassword();" 
-            class="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+            class="bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 font-bold px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
             <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
           </button>
         </div>
@@ -174,19 +174,19 @@ async function renderAdminDashboard() {
         <button
           type="button"
           onclick="adminViewTab = 'school'; renderAdminDashboard();"
-          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-amber-500 text-white shadow-md cursor-pointer flex items-center gap-2">
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20 cursor-pointer flex items-center gap-2">
           <i class="fas fa-school"></i> นักเรียนในโรงเรียน (แยกตามปีการศึกษา)
         </button>
         <button
           type="button"
           onclick="adminViewTab = 'guest'; renderAdminDashboard();"
-          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-extrabold bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border-2 border-indigo-200 cursor-pointer flex items-center gap-2">
+          class="px-5 py-2.5 rounded-2xl text-xs md:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 cursor-pointer flex items-center gap-2">
           <i class="fas fa-globe"></i> บุคคลทั่วไป / คนนอก (${guests.length} คน)
         </button>
       </div>
 
       <!-- Academic Year Selector Bar -->
-      <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 mb-6 flex flex-wrap justify-between items-center gap-4">
+      <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 mb-6 flex flex-wrap justify-between items-center gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
             <i class="fas fa-calendar-alt text-amber-600"></i> ปีการศึกษาที่กำลังดู:

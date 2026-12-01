@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fBg" x1="2" y1="2" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="fCrystal" x1="16" y1="10" x2="44" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="fGold" x1="28" y1="14" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fBg)"/>
+  <path d="M29 10L43 18L41 47L29 54L17 47L15 18L29 10Z" fill="url(#fCrystal)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2"/>
+  <path d="M29 10L43 18L29 25L15 18L29 10Z" fill="#ffffff" fill-opacity="0.45"/>
+  <path d="M53 13C43 15 35 23 31 35L28 47L37 40C46 34 53 24 53 13Z" fill="url(#fGold)" stroke="#fef9c3" stroke-width="1"/>
+  <path d="M51 15C42 23 35 32 27 49" stroke="#fffbeb" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="15" cy="14" r="2.2" fill="#fde68a"/>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="52%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="crystalMain" x1="36" y1="22" x2="88" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="45%" stop-color="#a5b4fc"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="crystalFacet" x1="60" y1="22" x2="92" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="goldQuill" x1="56" y1="30" x2="108" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Badge -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bgGrad)"/>
+  <rect x="7.5" y="7.5" width="113" height="113" rx="28.5" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Subtle Radial Highlight -->
+  <circle cx="42" cy="32" r="38" fill="#818cf8" fill-opacity="0.22"/>
+
+  <!-- Faceted Crystal Stone Tablet (ศิลาผลึก) -->
+  <path d="M58 20L84 36L80 94L58 108L36 94L32 36L58 20Z" fill="url(#crystalMain)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Left & Top Bright Facets -->
+  <path d="M58 20L58 108L36 94L32 36L58 20Z" fill="#ffffff" fill-opacity="0.18"/>
+  <path d="M58 20L84 36L58 50L32 36L58 20Z" fill="url(#crystalFacet)"/>
+  <!-- Engraved Verses on Stone Tablet -->
+  <line x1="44" y1="58" x2="66" y2="58" stroke="#312e81" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="44" y1="68" x2="62" y2="68" stroke="#312e81" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="46" y1="78" x2="58" y2="78" stroke="#312e81" stroke-opacity="0.38" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Golden Quill Feather (ปากกาขนนกสีทอง) -->
+  <g filter="url(#softGlow)">
+    <path d="M104 26C86 30 71 45 64 68L58 92L75 78C92 66 104 48 104 26Z" fill="url(#goldQuill)" stroke="#fef9c3" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Feather Spine & Notches -->
+    <path d="M100 30C84 44 71 62 56 96" stroke="#fffbeb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M76 58L89 56" stroke="#92400e" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M84 46L95 45" stroke="#92400e" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sparkle Stars -->
+  <path d="M27 28L29 33L34 35L29 37L27 42L25 37L20 35L25 33L27 28Z" fill="#fde68a"/>
+  <circle cx="96" cy="86" r="3" fill="#fde68a" fill-opacity="0.9"/>
+  <circle cx="29" cy="84" r="2.2" fill="#c7d2fe" fill-opacity="0.85"/>
+</svg>

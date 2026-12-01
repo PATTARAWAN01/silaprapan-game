@@ -9,6 +9,7 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=UTF-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
   '.json': 'application/json'
 };
 

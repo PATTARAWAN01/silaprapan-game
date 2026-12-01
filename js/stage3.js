@@ -87,7 +87,7 @@ function renderStage3Screen(isReadOnly = false) {
   const displayPoem = isReadOnly ? (student.stage3Submission?.poemText || "") : stage3DraftText;
 
   container.innerHTML = `
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-purple-300 max-w-3xl mx-auto transition-all">
+    <div class="glass-card rounded-3xl p-6 md:p-8 max-w-3xl mx-auto transition-all">
       ${stage3IsReviewMode ? `
         <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
           <i class="fas fa-redo-alt text-indigo-600"></i>
