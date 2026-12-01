@@ -335,15 +335,21 @@ function renderPostTestSummary(result, isAutoTimeout) {
   `;
 }
 
-function openPostTestAnswerReviewModal() {
+function openPostTestAnswerReviewModal(initialTab = "post") {
+  openTestAnswerReviewModal(initialTab);
+}
+
+function openTestAnswerReviewModal(activeTab = "post") {
   const student = gameState.student;
   if (!student || !student.postTest?.completed) {
-    showToast("⚠️ สามารถดูเฉลยแบบทดสอบได้หลังทำแบบทดสอบหลังเรียนเสร็จสิ้นครับ", "warning");
+    showToast("ดูเฉลยได้หลังทำแบบทดสอบหลังเรียนเสร็จสิ้น", "warning");
     return;
   }
 
+  const isPre = activeTab === "pre";
+  const record = isPre ? student.preTest : student.postTest;
   const answerMap = new Map();
-  (student.postTest.answers || []).forEach(a => answerMap.set(a.questionId, a));
+  (record?.answers || []).forEach(a => answerMap.set(a.questionId, a));
 
   const existing = document.getElementById("testAnswerReviewModal");
   if (existing) existing.remove();
@@ -352,39 +358,65 @@ function openPostTestAnswerReviewModal() {
   modal.id = "testAnswerReviewModal";
   modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4";
   modal.innerHTML = `
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border-4 border-emerald-400">
-      <div class="flex justify-between items-center p-5 border-b border-emerald-200 bg-emerald-50 rounded-t-3xl">
-        <div>
-          <h3 class="text-lg font-black text-emerald-950"><i class="fas fa-check-double text-emerald-600 mr-2"></i>เฉลยแบบทดสอบหลังเรียน (15 ข้อ)</h3>
-          <p class="text-xs text-emerald-800">คะแนนที่ได้: ${student.postTest.score} / ${student.postTest.total} คะแนน</p>
+    <div class="glass-modal rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-scale-up">
+      <div class="p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50">
+        <div class="flex justify-between items-center gap-3 mb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fas fa-check-double text-indigo-600"></i>
+              เฉลยแบบทดสอบ${isPre ? "ก่อนเรียน" : "หลังเรียน"} (15 ข้อ)
+            </h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              คะแนน${isPre ? "ก่อนเรียน" : "หลังเรียน"}: <strong class="font-mono text-indigo-900">${record?.score ?? 0} / ${record?.total ?? 15}</strong> คะแนน
+            </p>
+          </div>
+          <button onclick="document.getElementById('testAnswerReviewModal').remove()" class="w-10 h-10 rounded-xl bg-white hover:bg-indigo-100 text-slate-700 border border-slate-200 font-bold cursor-pointer">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
-        <button onclick="document.getElementById('testAnswerReviewModal').remove()" class="w-10 h-10 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-bold cursor-pointer">
-          <i class="fas fa-times"></i>
-        </button>
+
+        <!-- 2-Tab Switcher: ก่อนเรียน vs หลังเรียน -->
+        <div class="grid grid-cols-2 gap-2 bg-white/80 p-1 rounded-xl border border-indigo-200/80">
+          <button
+            type="button"
+            onclick="openTestAnswerReviewModal('pre')"
+            class="py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${isPre ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}">
+            <i class="fas fa-clipboard-list"></i> ก่อนเรียน (${student.preTest?.score ?? 0}/15)
+          </button>
+          <button
+            type="button"
+            onclick="openTestAnswerReviewModal('post')"
+            class="py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${!isPre ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"}">
+            <i class="fas fa-graduation-cap"></i> หลังเรียน (${student.postTest?.score ?? 0}/15)
+          </button>
+        </div>
       </div>
-      <div class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-3.5 text-sm bg-white">
         ${TEST_QUESTIONS.map((q, idx) => {
           const ans = answerMap.get(q.id);
           const isCorrect = ans?.isCorrect;
           const userText = ans && ans.selectedIndex >= 0 ? q.options[ans.selectedIndex] : "(ไม่ได้ตอบ)";
           const correctText = q.options[q.answer];
           return `
-            <div class="p-4 rounded-2xl border-2 ${isCorrect ? "bg-emerald-50/50 border-emerald-200" : "bg-rose-50/50 border-rose-200"}">
-              <div class="font-extrabold text-slate-900 mb-2">${idx + 1}. ${q.question}</div>
+            <div class="p-4 rounded-2xl border ${isCorrect ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"}">
+              <div class="font-bold text-slate-900 mb-2">${idx + 1}. ${q.question}</div>
               <div class="text-xs space-y-1">
                 <p class="${isCorrect ? "text-emerald-700" : "text-rose-700"} font-bold">
-                  ${isCorrect ? "✅ คำตอบของคุณ (ถูกต้อง):" : "❌ คำตอบของคุณ:"} ${userText}
+                  <i class="fas ${isCorrect ? "fa-check-circle" : "fa-times-circle"} mr-1"></i>
+                  คำตอบของคุณ: ${userText}
                 </p>
-                ${!isCorrect ? `<p class="text-emerald-800 font-bold">💡 เฉลยที่ถูกต้อง: ${correctText}</p>` : ""}
-                <p class="text-gray-600 pt-1">คำอธิบาย: ${q.explanation}</p>
+                ${!isCorrect ? `<p class="text-emerald-800 font-bold"><i class="fas fa-lightbulb text-amber-500 mr-1"></i>เฉลย: ${correctText}</p>` : ""}
+                <p class="text-slate-600 pt-0.5">${q.explanation}</p>
               </div>
             </div>
           `;
         }).join("")}
       </div>
-      <div class="p-4 border-t border-emerald-100 bg-gray-50 rounded-b-3xl text-right">
-        <button onclick="document.getElementById('testAnswerReviewModal').remove()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-2.5 rounded-xl cursor-pointer">
-          ปิดหน้าต่างเฉลย
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 text-right">
+        <button onclick="document.getElementById('testAnswerReviewModal').remove()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl cursor-pointer">
+          ปิด
         </button>
       </div>
     </div>

@@ -530,11 +530,15 @@ function renderStageSelectionHub() {
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              <div class="bg-indigo-50/80 px-4 py-2 rounded-2xl border border-indigo-200/80 text-center">
+              <div
+                ${student.postTest?.completed ? `onclick="openTestAnswerReviewModal('pre')" title="คลิกเพื่อดูเฉลยก่อนเรียน"` : ""}
+                class="bg-indigo-50/80 px-4 py-2 rounded-2xl border border-indigo-200/80 text-center ${student.postTest?.completed ? "cursor-pointer hover:bg-indigo-100/80 hover:border-indigo-400 transition-all" : ""}">
                 <span class="text-[11px] text-indigo-600 font-semibold block">ก่อนเรียน</span>
                 <span class="text-lg font-extrabold text-indigo-950 font-mono">${student.preTest?.score ?? 0}/15</span>
               </div>
-              <div class="bg-emerald-50/80 px-4 py-2 rounded-2xl border border-emerald-200/80 text-center">
+              <div
+                ${student.postTest?.completed ? `onclick="openTestAnswerReviewModal('post')" title="คลิกเพื่อดูเฉลยหลังเรียน"` : ""}
+                class="bg-emerald-50/80 px-4 py-2 rounded-2xl border border-emerald-200/80 text-center ${student.postTest?.completed ? "cursor-pointer hover:bg-emerald-100/80 hover:border-emerald-400 transition-all" : ""}">
                 <span class="text-[11px] text-emerald-700 font-semibold block">หลังเรียน</span>
                 <span class="text-lg font-extrabold text-emerald-950 font-mono">${student.postTest?.completed ? `${student.postTest.score}/15` : "-"}</span>
               </div>
@@ -551,9 +555,28 @@ function renderStageSelectionHub() {
               style="width: ${progressPercent}%"></div>
           </div>
 
-          <p class="text-xs text-slate-500">
-            ผ่านแล้ว <strong class="text-indigo-900 font-bold">${completedCount}/3 ด่าน</strong> • ด่านที่ผ่านแล้วเข้าเล่นทบทวนได้ (เก็บสถิติครั้งแรก)
-          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">
+              ผ่านแล้ว <strong class="text-indigo-900 font-bold">${completedCount}/3 ด่าน</strong> • ด่านที่ผ่านแล้วเข้าเล่นทบทวนได้ (เก็บสถิติครั้งแรก)
+            </p>
+
+            ${student.postTest?.completed ? `
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openTestAnswerReviewModal('pre')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-all cursor-pointer flex items-center gap-1.5">
+                  <i class="fas fa-clipboard-list"></i> ดูเฉลยก่อนเรียน
+                </button>
+                <button
+                  type="button"
+                  onclick="openTestAnswerReviewModal('post')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all cursor-pointer flex items-center gap-1.5">
+                  <i class="fas fa-check-double"></i> ดูเฉลยหลังเรียน
+                </button>
+              </div>
+            ` : ""}
+          </div>
         </div>
       </div>
 
