@@ -1,6 +1,5 @@
 /**
- * stage2.js - ด่านที่ 2: เรียงร้อยบทร้อยกรอง (Drag & Drop + Tap-to-Swap มือถือ 4 ข้อ)
- * รองรับ: หมดเวลาพัก 10 วิแล้วเล่นต่อจุดเดิม, โหมดเล่นทบทวน (ไม่ทับสถิติครั้งแรก)
+ * stage2.js - ด่านที่ 2: เรียงร้อยคำประพันธ์ (Drag & Drop + Tap-to-Swap พร้อมไฮไลต์สถานะชัดเจนทุกจังหวะ)
  */
 
 let stage2CurrentIndex = 0;
@@ -8,6 +7,9 @@ let stage2Score = 0;
 let stage2UserOrder = [];
 let stage2SelectedIdx = null;
 let stage2DraggedIdx = null;
+let stage2DragOverIdx = null;
+let stage2LastMovedIds = [];
+let stage2MoveFlashTimer = null;
 let stage2IsReviewMode = false;
 
 function initStage2(options = {}) {
@@ -15,6 +17,8 @@ function initStage2(options = {}) {
   stage2IsReviewMode = Boolean(reviewMode);
   stage2SelectedIdx = null;
   stage2DraggedIdx = null;
+  stage2DragOverIdx = null;
+  stage2LastMovedIds = [];
 
   const student = gameState.student;
   if (stage2IsReviewMode) {
@@ -57,6 +61,18 @@ function saveStage2Checkpoint() {
   saveStudentData(gameState.student);
 }
 
+function flashMovedStage2Items(ids) {
+  stage2LastMovedIds = ids || [];
+  if (stage2MoveFlashTimer) clearTimeout(stage2MoveFlashTimer);
+  stage2MoveFlashTimer = setTimeout(() => {
+    stage2LastMovedIds = [];
+    // อัปเดตเฉพาะสไตล์เมื่อไม่ได้เลือกค้างไว้ เพื่อไม่ให้สะดุด
+    if (gameState.currentScreen === "game" && gameState.activeStageNum === 2) {
+      renderStage2Task(false);
+    }
+  }, 950);
+}
+
 function renderStage2Task(isReadOnly = false) {
   const container = document.getElementById("stage2Container");
   if (!container) return;
@@ -71,6 +87,7 @@ function renderStage2Task(isReadOnly = false) {
 
   if (isReadOnly) {
     stage2UserOrder = task.correctOrder.map(id => task.shuffledLines.find(l => l.id === id)).filter(Boolean);
+    stage2SelectedIdx = null;
   } else {
     const validIds = new Set(task.shuffledLines.map(l => l.id));
     const currentMatchesTask =
@@ -78,69 +95,117 @@ function renderStage2Task(isReadOnly = false) {
       stage2UserOrder.every(item => validIds.has(item.id));
     if (!currentMatchesTask) {
       stage2UserOrder = [...task.shuffledLines];
+      stage2SelectedIdx = null;
     }
   }
 
-  stage2SelectedIdx = null;
+  const hasSelection = !isReadOnly && stage2SelectedIdx !== null;
+  const selectedItem = hasSelection ? stage2UserOrder[stage2SelectedIdx] : null;
 
   container.innerHTML = `
     <div class="glass-card rounded-3xl p-5 md:p-8 max-w-4xl mx-auto transition-all">
       ${stage2IsReviewMode && !isReadOnly ? `
-        <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
+        <div class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center gap-2">
           <i class="fas fa-redo-alt text-indigo-600"></i>
           <span>โหมดทบทวน — คะแนนรอบนี้ไม่บันทึกทับสถิติครั้งแรก</span>
         </div>
       ` : ""}
 
-      <!-- Progress & Header -->
       <div class="flex justify-between items-center mb-3">
         <div>
-          <span class="bg-rose-100 text-rose-900 font-extrabold px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">
+          <span class="bg-indigo-100 text-indigo-900 font-bold px-3.5 py-1 rounded-full text-xs">
             ข้อที่ ${stage2CurrentIndex + 1} / ${totalTasks} (${task.type})
           </span>
-          <h3 class="text-lg md:text-xl font-extrabold text-rose-950 mt-1">${task.title}</h3>
+          <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">${task.title}</h3>
         </div>
-        <span class="text-rose-900 font-bold text-xs md:text-sm bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+        <span class="text-slate-700 font-bold text-xs md:text-sm bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
           <i class="fas fa-coins text-amber-500 mr-1"></i>${stage2IsReviewMode ? "คะแนนฝึกซ้อม" : "คะแนนด่านนี้"}: <span id="s2ScoreText">${stage2Score}</span>
         </span>
       </div>
 
-      <p class="text-gray-600 text-xs md:text-sm mb-4">
-        ${isReadOnly ? '👁️ <strong>โหมดดูเฉลยทบทวนผลคะแนน</strong> (แสดงการเรียงลำดับบทประพันธ์ที่ถูกต้อง)' : '<i class="fas fa-hand-pointer text-rose-600 mr-1"></i>ลากสลับตำแหน่ง หรือ <strong>กดแตะบรรทัดแรกแล้วกดแตะอีกบรรทัดเพื่อสลับตำแหน่ง (สำหรับมือถือ)</strong>'}
-      </p>
+      <!-- Status Instruction Bar (บอกสถานะชัดเจนว่ากำลังเลือกแถวไหน) -->
+      ${isReadOnly ? `
+        <p class="text-slate-600 text-xs md:text-sm mb-4"><i class="fas fa-eye text-indigo-600 mr-1"></i><strong>เฉลยการเรียงลำดับที่ถูกต้อง</strong></p>
+      ` : hasSelection ? `
+        <div class="mb-4 px-4 py-3 rounded-2xl bg-indigo-600 text-white text-xs md:text-sm font-bold flex flex-wrap items-center justify-between gap-2 shadow-md">
+          <span class="flex items-center gap-2">
+            <i class="fas fa-hand-point-right animate-pulse"></i>
+            กำลังเลือกวรรคที่ ${stage2SelectedIdx + 1}: "${selectedItem?.text}" — แตะตำแหน่งที่ต้องการสลับ
+          </span>
+          <button type="button" onclick="cancelStage2Selection()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">
+            ยกเลิก
+          </button>
+        </div>
+      ` : `
+        <p class="text-slate-500 text-xs md:text-sm mb-4">
+          <i class="fas fa-arrows-alt text-indigo-500 mr-1"></i>ลากวาง, กดลูกศรขึ้น-ลง หรือ <strong>แตะวรรคแรกแล้วแตะอีกวรรคเพื่อสลับตำแหน่ง</strong>
+        </p>
+      `}
 
       <!-- Reorder List Container -->
       <div id="stage2SortableList" class="space-y-2.5 mb-6">
-        ${stage2UserOrder.map((item, idx) => `
-          <div 
-            id="s2_item_${idx}"
-            draggable="${!isReadOnly}"
-            ondragstart="handleStage2DragStart(event, ${idx})"
-            ondragover="handleStage2DragOver(event)"
-            ondrop="handleStage2Drop(event, ${idx})"
-            onclick="${isReadOnly ? "" : `handleStage2ItemClick(${idx})`}"
-            class="p-3.5 md:p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 select-none ${isReadOnly ? "bg-amber-50/60 border-amber-300 text-gray-800" : "bg-white hover:bg-rose-50/50 border-rose-200 cursor-pointer shadow-sm active:scale-[0.99]"}">
-            
-            <div class="flex items-center gap-3 flex-1">
-              <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-900 font-extrabold text-xs flex items-center justify-center shadow-inner shrink-0">
-                ${idx + 1}
-              </span>
-              <span class="text-sm md:text-base font-bold text-gray-800 leading-relaxed">${item.text}</span>
-            </div>
+        ${stage2UserOrder.map((item, idx) => {
+          const isSelected = hasSelection && stage2SelectedIdx === idx;
+          const isTargetCandidate = hasSelection && stage2SelectedIdx !== idx;
+          const isJustMoved = !hasSelection && stage2LastMovedIds.includes(item.id);
 
-            ${!isReadOnly ? `
-              <div class="flex items-center gap-1 text-gray-400">
-                <button type="button" onclick="event.stopPropagation(); moveStage2Item(${idx}, -1)" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-all ${idx === 0 ? "opacity-30 pointer-events-none" : ""}">
-                  <i class="fas fa-chevron-up"></i>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); moveStage2Item(${idx}, 1)" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 transition-all ${idx === stage2UserOrder.length - 1 ? "opacity-30 pointer-events-none" : ""}">
-                  <i class="fas fa-chevron-down"></i>
-                </button>
-                <i class="fas fa-grip-vertical text-rose-300 ml-1"></i>
+          let cardClass = "bg-white hover:bg-indigo-50/40 border-slate-200 text-slate-800 shadow-xs";
+          let badgeClass = "bg-indigo-50 text-indigo-700 border border-indigo-200";
+          let statusPill = "";
+
+          if (isReadOnly) {
+            cardClass = "bg-slate-50 border-slate-200 text-slate-800";
+          } else if (isSelected) {
+            cardClass = "bg-indigo-600 text-white border-indigo-700 ring-4 ring-indigo-300 shadow-xl scale-[1.015] z-10 relative";
+            badgeClass = "bg-white text-indigo-700";
+            statusPill = `<span class="bg-amber-300 text-indigo-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0">กำลังเลือก</span>`;
+          } else if (isTargetCandidate) {
+            cardClass = "bg-indigo-50/40 hover:bg-indigo-100/70 border-2 border-dashed border-indigo-300 text-slate-800";
+            statusPill = `<span class="bg-white text-indigo-600 border border-indigo-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">แตะสลับมาที่นี่</span>`;
+          } else if (isJustMoved) {
+            cardClass = "bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300 text-slate-900 shadow-md";
+            badgeClass = "bg-emerald-600 text-white";
+            statusPill = `<span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">ย้ายแล้ว</span>`;
+          }
+
+          return `
+            <div 
+              id="s2_item_${idx}"
+              data-idx="${idx}"
+              draggable="${!isReadOnly}"
+              ondragstart="handleStage2DragStart(event, ${idx})"
+              ondragenter="handleStage2DragEnter(event, ${idx})"
+              ondragover="handleStage2DragOver(event, ${idx})"
+              ondragleave="handleStage2DragLeave(event, ${idx})"
+              ondrop="handleStage2Drop(event, ${idx})"
+              ondragend="handleStage2DragEnd(event)"
+              onclick="${isReadOnly ? "" : `handleStage2ItemClick(${idx})`}"
+              class="p-3.5 md:p-4 rounded-2xl border-2 transition-all duration-150 flex items-center justify-between gap-3 select-none ${isReadOnly ? "" : "cursor-pointer"} ${cardClass}">
+              
+              <div class="flex items-center gap-3 flex-1 min-w-0">
+                <span class="w-8 h-8 rounded-xl font-extrabold text-xs flex items-center justify-center shrink-0 ${badgeClass}">
+                  ${idx + 1}
+                </span>
+                <span class="text-sm md:text-base font-bold leading-relaxed truncate sm:whitespace-normal">${item.text}</span>
               </div>
-            ` : ""}
-          </div>
-        `).join("")}
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${statusPill}
+                ${!isReadOnly && !isSelected ? `
+                  <button type="button" title="เลื่อนขึ้น" onclick="event.stopPropagation(); moveStage2Item(${idx}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 flex items-center justify-center transition-all cursor-pointer ${idx === 0 ? "opacity-25 pointer-events-none" : ""}">
+                    <i class="fas fa-chevron-up text-xs"></i>
+                  </button>
+                  <button type="button" title="เลื่อนลง" onclick="event.stopPropagation(); moveStage2Item(${idx}, 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 flex items-center justify-center transition-all cursor-pointer ${idx === stage2UserOrder.length - 1 ? "opacity-25 pointer-events-none" : ""}">
+                    <i class="fas fa-chevron-down text-xs"></i>
+                  </button>
+                  <span class="hidden sm:flex w-6 h-8 items-center justify-center text-slate-300 cursor-grab">
+                    <i class="fas fa-grip-vertical"></i>
+                  </span>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}
       </div>
 
       <!-- Action Buttons -->
@@ -148,38 +213,38 @@ function renderStage2Task(isReadOnly = false) {
         ${isReadOnly ? `
           <div class="flex gap-2">
             ${stage2CurrentIndex > 0 ? `
-              <button onclick="stage2CurrentIndex--; renderStage2Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 cursor-pointer">
+              <button onclick="stage2CurrentIndex--; renderStage2Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
                 <i class="fas fa-chevron-left"></i> ข้อก่อนหน้า
               </button>
             ` : ""}
             ${stage2CurrentIndex < totalTasks - 1 ? `
-              <button onclick="stage2CurrentIndex++; renderStage2Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white cursor-pointer">
+              <button onclick="stage2CurrentIndex++; renderStage2Task(true);" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
                 ข้อถัดไป <i class="fas fa-chevron-right"></i>
               </button>
             ` : ""}
           </div>
           <button 
             onclick="renderStageSelectionHub()" 
-            class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer">
-            กลับสู่แผนที่ด่าน <i class="fas fa-map-marked-alt ml-1"></i>
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+            กลับแผนที่ด่าน <i class="fas fa-map-marked-alt ml-1"></i>
           </button>
         ` : `
           <div class="flex gap-2">
             <button 
               onclick="shuffleStage2Items()" 
-              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all flex items-center gap-1 cursor-pointer shadow-sm">
-              <i class="fas fa-random"></i> สลับตำแหน่งใหม่
+              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all flex items-center gap-1.5 cursor-pointer">
+              <i class="fas fa-random"></i> สลับใหม่
             </button>
             <button 
               onclick="openKnowledgePopup(${stage2IsReviewMode})" 
-              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 transition-all flex items-center gap-1 cursor-pointer shadow-sm">
-              <i class="fas fa-lightbulb text-amber-500"></i> เปิดคลังความรู้ ${stage2IsReviewMode ? "(ฟรีในโหมดทบทวน)" : "(-100 คะแนน)"}
+              class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-all flex items-center gap-1.5 cursor-pointer">
+              <i class="fas fa-lightbulb text-amber-500"></i> คลังความรู้ ${stage2IsReviewMode ? "(ฟรี)" : "(-100)"}
             </button>
           </div>
 
           <button 
             onclick="submitStage2Answer()" 
-            class="bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer">
+            class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2 active:scale-95 cursor-pointer">
             ตรวจคำตอบ <i class="fas fa-check"></i>
           </button>
         `}
@@ -188,68 +253,124 @@ function renderStage2Task(isReadOnly = false) {
   `;
 }
 
+function cancelStage2Selection() {
+  stage2SelectedIdx = null;
+  renderStage2Task(false);
+}
+
 function handleStage2ItemClick(targetIdx) {
   if (stage2SelectedIdx === null) {
     stage2SelectedIdx = targetIdx;
-    highlightStage2Item(targetIdx, true);
-    showToast("📍 เลือกบรรทัดแล้ว แตะอีกบรรทัดที่ต้องการสลับตำแหน่ง", "info");
-  } else {
-    if (stage2SelectedIdx !== targetIdx) {
-      const temp = stage2UserOrder[stage2SelectedIdx];
-      stage2UserOrder[stage2SelectedIdx] = stage2UserOrder[targetIdx];
-      stage2UserOrder[targetIdx] = temp;
-      showToast("🔄 สลับตำแหน่งบรรทัดเรียบร้อยแล้ว", "success");
-    }
+    stage2LastMovedIds = [];
+    renderStage2Task(false);
+  } else if (stage2SelectedIdx === targetIdx) {
     stage2SelectedIdx = null;
     renderStage2Task(false);
-  }
-}
-
-function highlightStage2Item(idx, isSelected) {
-  const el = document.getElementById(`s2_item_${idx}`);
-  if (!el) return;
-  if (isSelected) {
-    el.classList.add("border-amber-500", "bg-amber-50", "ring-2", "ring-amber-300");
   } else {
-    el.classList.remove("border-amber-500", "bg-amber-50", "ring-2", "ring-amber-300");
+    const itemA = stage2UserOrder[stage2SelectedIdx];
+    const itemB = stage2UserOrder[targetIdx];
+    stage2UserOrder[stage2SelectedIdx] = itemB;
+    stage2UserOrder[targetIdx] = itemA;
+    stage2SelectedIdx = null;
+    flashMovedStage2Items([itemA.id, itemB.id]);
+    renderStage2Task(false);
   }
 }
 
 function moveStage2Item(idx, direction) {
   const targetIdx = idx + direction;
   if (targetIdx < 0 || targetIdx >= stage2UserOrder.length) return;
-  const temp = stage2UserOrder[idx];
-  stage2UserOrder[idx] = stage2UserOrder[targetIdx];
-  stage2UserOrder[targetIdx] = temp;
+  const itemA = stage2UserOrder[idx];
+  const itemB = stage2UserOrder[targetIdx];
+  stage2UserOrder[idx] = itemB;
+  stage2UserOrder[targetIdx] = itemA;
+  stage2SelectedIdx = null;
+  flashMovedStage2Items([itemA.id]);
   renderStage2Task(false);
 }
 
+// Desktop Drag & Drop พร้อมไฮไลต์ตัวที่ลากค้าง + กรอบจุดที่จะวางชัดเจน
 function handleStage2DragStart(e, idx) {
   stage2DraggedIdx = idx;
+  stage2SelectedIdx = null;
   e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", String(idx));
+
+  setTimeout(() => {
+    const el = document.getElementById(`s2_item_${idx}`);
+    if (el) {
+      el.classList.add("opacity-40", "border-dashed", "border-indigo-500", "scale-[0.98]");
+    }
+  }, 0);
 }
 
-function handleStage2DragOver(e) {
+function handleStage2DragEnter(e, idx) {
+  e.preventDefault();
+  if (stage2DraggedIdx === null || stage2DraggedIdx === idx) return;
+  stage2DragOverIdx = idx;
+  updateStage2DragTargetHighlight();
+}
+
+function handleStage2DragOver(e, idx) {
   e.preventDefault();
   e.dataTransfer.dropEffect = "move";
+  if (stage2DraggedIdx !== null && stage2DraggedIdx !== idx && stage2DragOverIdx !== idx) {
+    stage2DragOverIdx = idx;
+    updateStage2DragTargetHighlight();
+  }
+}
+
+function handleStage2DragLeave(e, idx) {
+  // ไม่ลบไฮไลต์ถ้ายังอยู่ใน child element
+  if (e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+  if (stage2DragOverIdx === idx) {
+    stage2DragOverIdx = null;
+    updateStage2DragTargetHighlight();
+  }
+}
+
+function updateStage2DragTargetHighlight() {
+  stage2UserOrder.forEach((_, i) => {
+    const el = document.getElementById(`s2_item_${i}`);
+    if (!el || i === stage2DraggedIdx) return;
+    if (i === stage2DragOverIdx) {
+      el.classList.add("ring-4", "ring-indigo-400", "bg-indigo-100/80", "border-indigo-600", "scale-[1.01]");
+    } else {
+      el.classList.remove("ring-4", "ring-indigo-400", "bg-indigo-100/80", "border-indigo-600", "scale-[1.01]");
+    }
+  });
 }
 
 function handleStage2Drop(e, targetIdx) {
   e.preventDefault();
-  if (stage2DraggedIdx === null || stage2DraggedIdx === targetIdx) return;
-  const temp = stage2UserOrder[stage2DraggedIdx];
-  stage2UserOrder[stage2DraggedIdx] = stage2UserOrder[targetIdx];
-  stage2UserOrder[targetIdx] = temp;
+  if (stage2DraggedIdx === null || stage2DraggedIdx === targetIdx) {
+    handleStage2DragEnd();
+    return;
+  }
+  const itemA = stage2UserOrder[stage2DraggedIdx];
+  const itemB = stage2UserOrder[targetIdx];
+  stage2UserOrder[stage2DraggedIdx] = itemB;
+  stage2UserOrder[targetIdx] = itemA;
+
   stage2DraggedIdx = null;
+  stage2DragOverIdx = null;
+  flashMovedStage2Items([itemA.id, itemB.id]);
+  renderStage2Task(false);
+}
+
+function handleStage2DragEnd() {
+  stage2DraggedIdx = null;
+  stage2DragOverIdx = null;
   renderStage2Task(false);
 }
 
 function shuffleStage2Items() {
   const task = STAGE2_REORDER_TASKS[stage2CurrentIndex];
   if (!task) return;
+  stage2SelectedIdx = null;
+  stage2LastMovedIds = [];
   stage2UserOrder = [...task.shuffledLines].sort(() => Math.random() - 0.5);
   renderStage2Task(false);
-  showToast("🔀 สลับตำแหน่งข้อความเรียบร้อยแล้ว", "info");
 }
 
 function submitStage2Answer() {
@@ -277,6 +398,8 @@ function submitStage2Answer() {
       () => {
         stage2CurrentIndex++;
         stage2UserOrder = [];
+        stage2SelectedIdx = null;
+        stage2LastMovedIds = [];
         if (!stage2IsReviewMode) {
           if (!gameState.student.stageScores) gameState.student.stageScores = {};
           gameState.student.stageScores.stage2 = stage2Score;
@@ -288,7 +411,7 @@ function submitStage2Answer() {
   } else {
     if (!stage2IsReviewMode) {
       const ranOutOfHearts = decrementHeart(2);
-      if (ranOutOfHearts) return; // พัก 10 วิแล้วกลับมาต่อข้อนี้ทันที
+      if (ranOutOfHearts) return;
     }
     showCenteredResultPopup(
       "ยังไม่ถูกต้อง",
@@ -303,8 +426,8 @@ function finishStage2() {
 
   if (stage2IsReviewMode) {
     showCenteredResultPopup(
-      "🔄 จบการทบทวนด่านที่ 2!",
-      `คุณเล่นทบทวนเรียงร้อยบทร้อยกรองครบทั้ง 4 ข้อแล้ว (คะแนนฝึกซ้อมรอบนี้: ${stage2Score.toLocaleString()} คะแนน | สถิติครั้งแรกของคุณยังคงเดิมที่ ${(gameState.student.stageScores?.stage2 || 0).toLocaleString()} คะแนน)`,
+      "จบทบทวนด่านที่ 2",
+      `คะแนนฝึกซ้อม: ${stage2Score.toLocaleString()} คะแนน (สถิติครั้งแรกคงเดิมที่ ${(gameState.student.stageScores?.stage2 || 0).toLocaleString()} คะแนน)`,
       "success",
       () => {
         switchScreen("game");

@@ -56,9 +56,9 @@ const KNOWLEDGE_DATA = [
         <strong>กาพย์ยานี 11</strong> 1 บทมี 2 บาท 4 วรรค วรรคหน้า 5 คำ วรรคหลัง 6 คำ ("วรรคหน้ามีห้าคำ วรรคหลังจำไว้มีหก")
       </p>
 
-      <div class="my-4 p-4 bg-white rounded-2xl border-2 border-emerald-300 shadow-md flex flex-col items-center">
-        <img src="img/kap11.png" alt="ผังกาพย์ยานี 11" class="max-w-full h-auto rounded-xl shadow-sm my-2" />
-        <p class="text-xs text-emerald-900 font-bold mt-2 text-center">สัมผัสบังคับ: คำสุดท้ายวรรค 1 สัมผัสคำที่ 3 วรรค 2 | คำสุดท้ายวรรค 2 สัมผัสคำสุดท้ายวรรค 3</p>
+      <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
+        <img src="img/diagram_kap11.svg" alt="ผังกาพย์ยานี 11" class="w-full max-w-2xl h-auto rounded-xl" />
+        <p class="text-xs text-slate-600 font-semibold mt-2 text-center">คำท้ายวรรค 1 ➔ คำที่ 3 วรรค 2 • คำท้ายวรรค 2 ➔ คำท้ายวรรค 3 • สัมผัสระหว่างบท: คำท้ายวรรค 4 ➔ คำท้ายวรรค 6</p>
       </div>
 
       <div class="overflow-x-auto mb-4">
@@ -101,9 +101,9 @@ const KNOWLEDGE_DATA = [
         <strong>โคลงสี่สุภาพ</strong> 1 บทมี 4 บาท บังคับ <strong>คำเอก 7 แห่ง</strong> และ <strong>คำโท 4 แห่ง</strong> (มีสร้อยคำในบาท 1 และ 3)
       </p>
 
-      <div class="my-4 p-4 bg-white rounded-2xl border-2 border-indigo-300 shadow-md flex flex-col items-center">
-        <img src="img/khlong4.png" alt="ผังโคลงสี่สุภาพ" class="max-w-full h-auto rounded-xl shadow-sm my-2" />
-        <p class="text-xs text-indigo-900 font-bold mt-2 text-center">บังคับคำเอก 7 แห่ง คำโท 4 แห่ง | สัมผัสคำท้ายบาท 1 ➔ คำที่ 5 บาท 2 และ บาท 3 | คำท้ายบาท 2 ➔ คำที่ 5 บาท 4</p>
+      <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
+        <img src="img/diagram_khlong4.svg" alt="ผังโคลงสี่สุภาพ" class="w-full max-w-2xl h-auto rounded-xl" />
+        <p class="text-xs text-slate-600 font-semibold mt-2 text-center">เอก 7 แห่ง โท 4 แห่ง • คำท้ายบาท 1 ➔ คำที่ 5 บาท 2 และบาท 3 • คำท้ายบาท 2 ➔ คำที่ 5 บาท 4</p>
       </div>
     `
   },
@@ -117,9 +117,9 @@ const KNOWLEDGE_DATA = [
         <strong>กลอนแปด</strong> 1 บทมี 2 บาท 4 วรรค (สดับ, รับ, รอง, ส่ง)
       </p>
 
-      <div class="my-4 p-4 bg-white rounded-2xl border-2 border-rose-300 shadow-md flex flex-col items-center">
-        <img src="img/klon8.jpg" alt="ผังกลอนแปด" class="max-w-full h-auto rounded-xl shadow-sm my-2" />
-        <p class="text-xs text-rose-900 font-bold mt-2 text-center">สัมผัสบังคับ: คำท้ายวรรคสดับ ➔ คำที่ 3 วรรครับ | คำท้ายวรรครับ ➔ คำท้ายวรรครอง | คำท้ายวรรครอง ➔ คำที่ 3 วรรคส่ง</p>
+      <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
+        <img src="img/diagram_klon8.svg" alt="ผังกลอนแปด" class="w-full max-w-2xl h-auto rounded-xl" />
+        <p class="text-xs text-slate-600 font-semibold mt-2 text-center">ท้ายวรรคสดับ ➔ คำที่ 3 วรรครับ • ท้ายวรรครับ ➔ ท้ายวรรครอง ➔ คำที่ 3 วรรคส่ง • ระหว่างบท: ท้ายวรรคส่งบท 1 ➔ ท้ายวรรครับบท 2</p>
       </div>
     `
   },
@@ -133,9 +133,9 @@ const KNOWLEDGE_DATA = [
         บังคับคำ <strong>ครุ ( ั )</strong> เสียงหนัก และ <strong>ลหุ ( ุ )</strong> เสียงเบา
       </p>
 
-      <div class="my-4 p-4 bg-white rounded-2xl border-2 border-purple-300 shadow-md flex flex-col items-center">
-        <img src="img/inthanawichian11.png" alt="ผังอินทรวิเชียรฉันท์ 11" class="max-w-full h-auto rounded-xl shadow-sm my-2" />
-        <p class="text-xs text-purple-900 font-bold mt-2 text-center">สัมผัสบังคับ: คำสุดท้ายวรรค 1 สัมผัสคำที่ 3 วรรค 2 | คำสุดท้ายวรรค 2 สัมผัสคำสุดท้ายวรรค 3</p>
+      <div class="my-4 p-3 bg-white rounded-2xl border border-indigo-100 shadow-sm flex flex-col items-center">
+        <img src="img/diagram_inthanawichian11.svg" alt="ผังอินทรวิเชียรฉันท์ 11" class="w-full max-w-2xl h-auto rounded-xl" />
+        <p class="text-xs text-slate-600 font-semibold mt-2 text-center">คำท้ายวรรค 1 ➔ คำที่ 3 วรรค 2 • คำท้ายวรรค 2 ➔ คำท้ายวรรค 3 • ระหว่างบท: คำท้ายวรรค 4 ➔ คำท้ายวรรค 6</p>
       </div>
     `
   }
@@ -396,51 +396,55 @@ const STAGE1_DIAGRAMS = [
   {
     id: "khlong_4",
     title: "ข้อที่ 2: โคลงสี่สุภาพ",
-    subtitle: "ลากเส้นตรงฉากเชื่อมจุดสัมผัสบังคับของ โคลงสี่สุภาพ (สังเกตตำแหน่ง เอก โท และคำสร้อยในวงเล็บ)",
+    subtitle: "โยงเส้นสัมผัสบังคับของโคลงสี่สุภาพ (เอก 7 แห่ง โท 4 แห่ง)",
     type: "โคลงสี่สุภาพ",
     hasParentheses: true,
     syllables: [
-      { id: "k1_1", text: "", x: 48, y: 35, lahokhu: "normal" },
-      { id: "k1_2", text: "", x: 76, y: 35, lahokhu: "normal" },
-      { id: "k1_3", text: "", x: 104, y: 35, lahokhu: "normal" },
-      { id: "k1_4", text: "", x: 132, y: 35, lahokhu: "ek" },
-      { id: "k1_5", text: "", x: 160, y: 35, lahokhu: "tho" },
-      { id: "k1_6", text: "", x: 290, y: 35, lahokhu: "normal" },
-      { id: "k1_7", text: "", x: 318, y: 35, lahokhu: "target" },
-      { id: "k1_8", text: "", x: 366, y: 35, lahokhu: "normal", inParens: "left" },
-      { id: "k1_9", text: "", x: 394, y: 35, lahokhu: "normal", inParens: "right" },
+      // บาท 1 (ย่อหน้า) : 🔴 🔴 🔴 เอก โท   🔴 🔴 ( 🔴 🔴 )
+      { id: "k1_1", text: "", x: 76, y: 36, lahokhu: "normal" },
+      { id: "k1_2", text: "", x: 108, y: 36, lahokhu: "normal" },
+      { id: "k1_3", text: "", x: 140, y: 36, lahokhu: "normal" },
+      { id: "k1_4", text: "", x: 172, y: 36, lahokhu: "ek" },
+      { id: "k1_5", text: "", x: 204, y: 36, lahokhu: "tho" },
+      { id: "k1_6", text: "", x: 316, y: 36, lahokhu: "normal" },
+      { id: "k1_7", text: "", x: 348, y: 36, lahokhu: "target" },
+      { id: "k1_8", text: "", x: 396, y: 36, lahokhu: "normal", inParens: "left" },
+      { id: "k1_9", text: "", x: 428, y: 36, lahokhu: "normal", inParens: "right" },
 
-      { id: "k2_1", text: "", x: 20, y: 85, lahokhu: "normal" },
-      { id: "k2_2", text: "", x: 48, y: 85, lahokhu: "ek" },
-      { id: "k2_3", text: "", x: 76, y: 85, lahokhu: "normal" },
-      { id: "k2_4", text: "", x: 104, y: 85, lahokhu: "normal" },
-      { id: "k2_5", text: "", x: 132, y: 85, lahokhu: "ek_target" },
-      { id: "k2_6", text: "", x: 290, y: 85, lahokhu: "tho" },
-      { id: "k2_7", text: "", x: 318, y: 85, lahokhu: "target" },
+      // บาท 2 (ชิดซ้าย) : 🔴 เอก 🔴 🔴 🔴   เอก โท
+      { id: "k2_1", text: "", x: 44, y: 88, lahokhu: "normal" },
+      { id: "k2_2", text: "", x: 76, y: 88, lahokhu: "ek" },
+      { id: "k2_3", text: "", x: 108, y: 88, lahokhu: "normal" },
+      { id: "k2_4", text: "", x: 140, y: 88, lahokhu: "normal" },
+      { id: "k2_5", text: "", x: 172, y: 88, lahokhu: "target" },
+      { id: "k2_6", text: "", x: 316, y: 88, lahokhu: "ek" },
+      { id: "k2_7", text: "", x: 348, y: 88, lahokhu: "tho_target" },
 
-      { id: "k3_1", text: "", x: 48, y: 135, lahokhu: "normal" },
-      { id: "k3_2", text: "", x: 76, y: 135, lahokhu: "normal" },
-      { id: "k3_3", text: "", x: 104, y: 135, lahokhu: "ek" },
-      { id: "k3_4", text: "", x: 132, y: 135, lahokhu: "normal" },
-      { id: "k3_5", text: "", x: 160, y: 135, lahokhu: "tho_target" },
-      { id: "k3_6", text: "", x: 290, y: 135, lahokhu: "ek" },
-      { id: "k3_7", text: "", x: 318, y: 135, lahokhu: "normal" },
-      { id: "k3_8", text: "", x: 366, y: 135, lahokhu: "normal", inParens: "left" },
-      { id: "k3_9", text: "", x: 394, y: 135, lahokhu: "normal", inParens: "right" },
+      // บาท 3 (ชิดซ้ายตรงกับบาท 2) : 🔴 🔴 เอก 🔴 🔴   🔴 เอก ( 🔴 🔴 )
+      { id: "k3_1", text: "", x: 44, y: 140, lahokhu: "normal" },
+      { id: "k3_2", text: "", x: 76, y: 140, lahokhu: "normal" },
+      { id: "k3_3", text: "", x: 108, y: 140, lahokhu: "ek" },
+      { id: "k3_4", text: "", x: 140, y: 140, lahokhu: "normal" },
+      { id: "k3_5", text: "", x: 172, y: 140, lahokhu: "target" },
+      { id: "k3_6", text: "", x: 316, y: 140, lahokhu: "normal" },
+      { id: "k3_7", text: "", x: 348, y: 140, lahokhu: "ek" },
+      { id: "k3_8", text: "", x: 396, y: 140, lahokhu: "normal", inParens: "left" },
+      { id: "k3_9", text: "", x: 428, y: 140, lahokhu: "normal", inParens: "right" },
 
-      { id: "k4_1", text: "", x: 20, y: 185, lahokhu: "normal" },
-      { id: "k4_2", text: "", x: 48, y: 185, lahokhu: "ek" },
-      { id: "k4_3", text: "", x: 76, y: 185, lahokhu: "normal" },
-      { id: "k4_4", text: "", x: 104, y: 185, lahokhu: "normal" },
-      { id: "k4_5", text: "", x: 132, y: 185, lahokhu: "tho_target" },
-      { id: "k4_6", text: "", x: 290, y: 185, lahokhu: "ek" },
-      { id: "k4_7", text: "", x: 318, y: 185, lahokhu: "tho" },
-      { id: "k4_8", text: "", x: 346, y: 185, lahokhu: "normal" },
-      { id: "k4_9", text: "", x: 374, y: 185, lahokhu: "normal" }
+      // บาท 4 (ชิดซ้าย) : 🔴 เอก 🔴 🔴 โท   เอก โท 🔴 🔴
+      { id: "k4_1", text: "", x: 44, y: 192, lahokhu: "normal" },
+      { id: "k4_2", text: "", x: 76, y: 192, lahokhu: "ek" },
+      { id: "k4_3", text: "", x: 108, y: 192, lahokhu: "normal" },
+      { id: "k4_4", text: "", x: 140, y: 192, lahokhu: "normal" },
+      { id: "k4_5", text: "", x: 172, y: 192, lahokhu: "tho_target" },
+      { id: "k4_6", text: "", x: 316, y: 192, lahokhu: "ek" },
+      { id: "k4_7", text: "", x: 348, y: 192, lahokhu: "tho" },
+      { id: "k4_8", text: "", x: 380, y: 192, lahokhu: "normal" },
+      { id: "k4_9", text: "", x: 412, y: 192, lahokhu: "normal" }
     ],
     correctConnections: [
-      { from: "k1_7", to: "k2_5", altTo: ["k2_5", "k3_5"] },
-      { from: "k1_7", to: "k3_5", altTo: ["k2_5", "k3_5"] },
+      { from: "k1_7", to: "k2_5" },
+      { from: "k1_7", to: "k3_5" },
       { from: "k2_7", to: "k4_5" }
     ]
   },
@@ -535,65 +539,69 @@ const STAGE1_DIAGRAMS = [
   {
     id: "inthanawichian_11",
     title: "ข้อที่ 4: อินทรวิเชียรฉันท์ 11",
-    subtitle: "ลากเส้นตรงฉากเชื่อมจุดสัมผัสบังคับ อินทรวิเชียรฉันท์ 11 ให้ถูกต้องตามผัง",
+    subtitle: "โยงเส้นสัมผัสบังคับของอินทรวิเชียรฉันท์ 11 (ครุ ั บนจุด / ลหุ ุ ใต้จุด)",
     type: "อินทรวิเชียรฉันท์ 11",
     syllables: [
-      { id: "i1_1", text: "", x: 132, y: 30, lahokhu: "kru" },
-      { id: "i1_2", text: "", x: 160, y: 30, lahokhu: "kru" },
-      { id: "i1_3", text: "", x: 188, y: 30, lahokhu: "lahu" },
-      { id: "i1_4", text: "", x: 216, y: 30, lahokhu: "kru" },
-      { id: "i1_5", text: "", x: 244, y: 30, lahokhu: "kru_target" },
+      // บท 1 บาท 1 : ั ั ุ ั ั  |  ุ ุ ั ุ ั ั
+      { id: "i1_1", text: "", x: 108, y: 34, lahokhu: "kru" },
+      { id: "i1_2", text: "", x: 136, y: 34, lahokhu: "kru" },
+      { id: "i1_3", text: "", x: 164, y: 34, lahokhu: "lahu" },
+      { id: "i1_4", text: "", x: 192, y: 34, lahokhu: "kru" },
+      { id: "i1_5", text: "", x: 220, y: 34, lahokhu: "kru_target" },
 
-      { id: "i1_6", text: "", x: 290, y: 30, lahokhu: "lahu" },
-      { id: "i1_7", text: "", x: 318, y: 30, lahokhu: "kru" },
-      { id: "i1_8", text: "", x: 346, y: 30, lahokhu: "lahu_target" },
-      { id: "i1_9", text: "", x: 374, y: 30, lahokhu: "lahu" },
-      { id: "i1_10", text: "", x: 402, y: 30, lahokhu: "kru" },
-      { id: "i1_11", text: "", x: 430, y: 30, lahokhu: "kru_target" },
+      { id: "i1_6", text: "", x: 296, y: 34, lahokhu: "lahu" },
+      { id: "i1_7", text: "", x: 324, y: 34, lahokhu: "lahu" },
+      { id: "i1_8", text: "", x: 352, y: 34, lahokhu: "kru_target" },
+      { id: "i1_9", text: "", x: 380, y: 34, lahokhu: "lahu" },
+      { id: "i1_10", text: "", x: 408, y: 34, lahokhu: "kru" },
+      { id: "i1_11", text: "", x: 436, y: 34, lahokhu: "kru_target" },
 
-      { id: "i2_1", text: "", x: 48, y: 80, lahokhu: "kru" },
-      { id: "i2_2", text: "", x: 76, y: 80, lahokhu: "kru" },
-      { id: "i2_3", text: "", x: 104, y: 80, lahokhu: "lahu" },
-      { id: "i2_4", text: "", x: 132, y: 80, lahokhu: "kru" },
-      { id: "i2_5", text: "", x: 160, y: 80, lahokhu: "kru_target" },
+      // บท 1 บาท 2
+      { id: "i2_1", text: "", x: 48, y: 88, lahokhu: "kru" },
+      { id: "i2_2", text: "", x: 76, y: 88, lahokhu: "kru" },
+      { id: "i2_3", text: "", x: 104, y: 88, lahokhu: "lahu" },
+      { id: "i2_4", text: "", x: 132, y: 88, lahokhu: "kru" },
+      { id: "i2_5", text: "", x: 160, y: 88, lahokhu: "kru_target" },
 
-      { id: "i2_6", text: "", x: 290, y: 80, lahokhu: "lahu" },
-      { id: "i2_7", text: "", x: 318, y: 80, lahokhu: "kru" },
-      { id: "i2_8", text: "", x: 346, y: 80, lahokhu: "lahu" },
-      { id: "i2_9", text: "", x: 374, y: 80, lahokhu: "lahu" },
-      { id: "i2_10", text: "", x: 402, y: 80, lahokhu: "kru" },
-      { id: "i2_11", text: "", x: 430, y: 80, lahokhu: "kru_target" },
+      { id: "i2_6", text: "", x: 296, y: 88, lahokhu: "lahu" },
+      { id: "i2_7", text: "", x: 324, y: 88, lahokhu: "lahu" },
+      { id: "i2_8", text: "", x: 352, y: 88, lahokhu: "kru" },
+      { id: "i2_9", text: "", x: 380, y: 88, lahokhu: "lahu" },
+      { id: "i2_10", text: "", x: 408, y: 88, lahokhu: "kru" },
+      { id: "i2_11", text: "", x: 436, y: 88, lahokhu: "kru_target" },
 
-      { id: "i3_1", text: "", x: 132, y: 130, lahokhu: "kru" },
-      { id: "i3_2", text: "", x: 160, y: 130, lahokhu: "kru" },
-      { id: "i3_3", text: "", x: 188, y: 130, lahokhu: "lahu" },
-      { id: "i3_4", text: "", x: 216, y: 130, lahokhu: "kru" },
-      { id: "i3_5", text: "", x: 244, y: 130, lahokhu: "kru_target" },
+      // บท 2 บาท 1
+      { id: "i3_1", text: "", x: 108, y: 142, lahokhu: "kru" },
+      { id: "i3_2", text: "", x: 136, y: 142, lahokhu: "kru" },
+      { id: "i3_3", text: "", x: 164, y: 142, lahokhu: "lahu" },
+      { id: "i3_4", text: "", x: 192, y: 142, lahokhu: "kru" },
+      { id: "i3_5", text: "", x: 220, y: 142, lahokhu: "kru_target" },
 
-      { id: "i3_6", text: "", x: 290, y: 130, lahokhu: "lahu" },
-      { id: "i3_7", text: "", x: 318, y: 130, lahokhu: "kru" },
-      { id: "i3_8", text: "", x: 346, y: 130, lahokhu: "lahu_target" },
-      { id: "i3_9", text: "", x: 374, y: 130, lahokhu: "lahu" },
-      { id: "i3_10", text: "", x: 402, y: 130, lahokhu: "kru" },
-      { id: "i3_11", text: "", x: 430, y: 130, lahokhu: "kru_target" },
+      { id: "i3_6", text: "", x: 296, y: 142, lahokhu: "lahu" },
+      { id: "i3_7", text: "", x: 324, y: 142, lahokhu: "lahu" },
+      { id: "i3_8", text: "", x: 352, y: 142, lahokhu: "kru_target" },
+      { id: "i3_9", text: "", x: 380, y: 142, lahokhu: "lahu" },
+      { id: "i3_10", text: "", x: 408, y: 142, lahokhu: "kru" },
+      { id: "i3_11", text: "", x: 436, y: 142, lahokhu: "kru_target" },
 
-      { id: "i4_1", text: "", x: 48, y: 180, lahokhu: "kru" },
-      { id: "i4_2", text: "", x: 76, y: 180, lahokhu: "kru" },
-      { id: "i4_3", text: "", x: 104, y: 180, lahokhu: "lahu" },
-      { id: "i4_4", text: "", x: 132, y: 180, lahokhu: "kru" },
-      { id: "i4_5", text: "", x: 160, y: 180, lahokhu: "kru_target" },
+      // บท 2 บาท 2
+      { id: "i4_1", text: "", x: 48, y: 196, lahokhu: "kru" },
+      { id: "i4_2", text: "", x: 76, y: 196, lahokhu: "kru" },
+      { id: "i4_3", text: "", x: 104, y: 196, lahokhu: "lahu" },
+      { id: "i4_4", text: "", x: 132, y: 196, lahokhu: "kru" },
+      { id: "i4_5", text: "", x: 160, y: 196, lahokhu: "kru_target" },
 
-      { id: "i4_6", text: "", x: 290, y: 180, lahokhu: "lahu" },
-      { id: "i4_7", text: "", x: 318, y: 180, lahokhu: "kru" },
-      { id: "i4_8", text: "", x: 346, y: 180, lahokhu: "lahu" },
-      { id: "i4_9", text: "", x: 374, y: 180, lahokhu: "lahu" },
-      { id: "i4_10", text: "", x: 402, y: 180, lahokhu: "kru" },
-      { id: "i4_11", text: "", x: 430, y: 180, lahokhu: "kru" }
+      { id: "i4_6", text: "", x: 296, y: 196, lahokhu: "lahu" },
+      { id: "i4_7", text: "", x: 324, y: 196, lahokhu: "lahu" },
+      { id: "i4_8", text: "", x: 352, y: 196, lahokhu: "kru" },
+      { id: "i4_9", text: "", x: 380, y: 196, lahokhu: "lahu" },
+      { id: "i4_10", text: "", x: 408, y: 196, lahokhu: "kru" },
+      { id: "i4_11", text: "", x: 436, y: 196, lahokhu: "kru" }
     ],
     correctConnections: [
       { from: "i1_5", to: "i1_8" },
       { from: "i1_11", to: "i2_5" },
-      { from: "i2_11", to: "i3_11", altTo: ["i3_11", "i3_5"], isInterStanza: true },
+      { from: "i2_11", to: "i3_11", isInterStanza: true },
       { from: "i3_5", to: "i3_8" },
       { from: "i3_11", to: "i4_5" }
     ]

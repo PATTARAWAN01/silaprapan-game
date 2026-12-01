@@ -686,9 +686,10 @@ async function openGradingModal(studentId, year = null) {
         </button>
       </div>
 
-      <div class="mb-4 bg-purple-50 p-4 rounded-2xl border border-purple-200">
+      <div class="mb-4 bg-purple-50 p-4 rounded-2xl border border-purple-200 space-y-1">
         <p class="text-sm font-bold text-purple-900">ผู้ส่งงาน: <span class="text-purple-700">${student.prefix}${student.fullName} (${isGuestTarget ? `บุคคลทั่วไป รหัส ${student.studentId}` : `ชั้น ${student.grade}/${student.room} เลขที่ ${student.seatNo || "-"}`})</span></p>
-        <p class="text-xs text-purple-700 mt-1">📌 หัวข้อ: <strong>${student.stage3Submission.topic}</strong> | 📜 ประเภท: <strong>${student.stage3Submission.verseType}</strong></p>
+        <p class="text-xs text-purple-700">หัวข้อ: <strong>${student.stage3Submission.topic}</strong> | ประเภท: <strong>${student.stage3Submission.verseType}</strong></p>
+        <p class="text-sm font-extrabold text-indigo-950 pt-1">ชื่อคำประพันธ์: ${student.stage3Submission.poemTitle || "(ไม่ได้ระบุ)"}</p>
       </div>
 
       <div class="mb-6">

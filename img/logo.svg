@@ -5,22 +5,46 @@
       <stop offset="52%" stop-color="#4f46e5"/>
       <stop offset="100%" stop-color="#7c3aed"/>
     </linearGradient>
+
+    <radialGradient id="auraGlow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+
     <linearGradient id="crystalMain" x1="36" y1="22" x2="88" y2="106" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="0%" stop-color="#eef2ff"/>
       <stop offset="45%" stop-color="#a5b4fc"/>
       <stop offset="100%" stop-color="#6366f1"/>
     </linearGradient>
+
     <linearGradient id="crystalFacet" x1="60" y1="22" x2="92" y2="96" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
-      <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.25"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.28"/>
     </linearGradient>
-    <linearGradient id="goldQuill" x1="56" y1="30" x2="108" y2="92" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#fef08a"/>
-      <stop offset="45%" stop-color="#fbbf24"/>
+
+    <linearGradient id="goldQuill" x1="56" y1="28" x2="108" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="42%" stop-color="#fbbf24"/>
       <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
-    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+
+    <!-- Diagonal Shimmer Light Sweep -->
+    <linearGradient id="shimmerSweep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1.4 -1.4" to="1.4 1.4" dur="3.4s" repeatCount="indefinite"/>
+    </linearGradient>
+
+    <clipPath id="badgeClip">
+      <rect x="6" y="6" width="116" height="116" rx="30"/>
+    </clipPath>
+
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -30,32 +54,59 @@
 
   <!-- Rounded Squircle Badge -->
   <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bgGrad)"/>
-  <rect x="7.5" y="7.5" width="113" height="113" rx="28.5" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
 
-  <!-- Subtle Radial Highlight -->
-  <circle cx="42" cy="32" r="38" fill="#818cf8" fill-opacity="0.22"/>
+  <!-- Breathing Radial Light Aura -->
+  <circle cx="64" cy="60" r="48" fill="url(#auraGlow)">
+    <animate attributeName="r" values="42;52;42" dur="3.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.65;1;0.65" dur="3.2s" repeatCount="indefinite"/>
+  </circle>
 
-  <!-- Faceted Crystal Stone Tablet (ศิลาผลึก) -->
-  <path d="M58 20L84 36L80 94L58 108L36 94L32 36L58 20Z" fill="url(#crystalMain)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.8" stroke-linejoin="round"/>
-  <!-- Left & Top Bright Facets -->
-  <path d="M58 20L58 108L36 94L32 36L58 20Z" fill="#ffffff" fill-opacity="0.18"/>
+  <!-- Faceted Crystal Stone Tablet -->
+  <path d="M58 20L84 36L80 94L58 108L36 94L32 36L58 20Z" fill="url(#crystalMain)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M58 20L58 108L36 94L32 36L58 20Z" fill="#ffffff" fill-opacity="0.22"/>
   <path d="M58 20L84 36L58 50L32 36L58 20Z" fill="url(#crystalFacet)"/>
-  <!-- Engraved Verses on Stone Tablet -->
   <line x1="44" y1="58" x2="66" y2="58" stroke="#312e81" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
   <line x1="44" y1="68" x2="62" y2="68" stroke="#312e81" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
   <line x1="46" y1="78" x2="58" y2="78" stroke="#312e81" stroke-opacity="0.38" stroke-width="2.6" stroke-linecap="round"/>
 
-  <!-- Golden Quill Feather (ปากกาขนนกสีทอง) -->
-  <g filter="url(#softGlow)">
-    <path d="M104 26C86 30 71 45 64 68L58 92L75 78C92 66 104 48 104 26Z" fill="url(#goldQuill)" stroke="#fef9c3" stroke-width="1.5" stroke-linejoin="round"/>
-    <!-- Feather Spine & Notches -->
-    <path d="M100 30C84 44 71 62 56 96" stroke="#fffbeb" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Golden Quill Feather with Glow -->
+  <g filter="url(#neonGlow)">
+    <path d="M104 25C86 29 71 45 64 68L57 93L75 78C92 66 104 47 104 25Z" fill="url(#goldQuill)" stroke="#fef9c3" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M100 29C84 44 71 62 55 96" stroke="#fffbeb" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M76 58L89 56" stroke="#92400e" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M84 46L95 45" stroke="#92400e" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
   </g>
 
-  <!-- Sparkle Stars -->
-  <path d="M27 28L29 33L34 35L29 37L27 42L25 37L20 35L25 33L27 28Z" fill="#fde68a"/>
-  <circle cx="96" cy="86" r="3" fill="#fde68a" fill-opacity="0.9"/>
-  <circle cx="29" cy="84" r="2.2" fill="#c7d2fe" fill-opacity="0.85"/>
+  <!-- Animated Shimmer Sweep Overlay -->
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#shimmerSweep)" clip-path="url(#badgeClip)"/>
+
+  <!-- Twinkling Sparkle Stars (แสงวิบวับ) -->
+  <g filter="url(#neonGlow)">
+    <!-- Top-left main sparkle -->
+    <path d="M27 24L29.4 30.6L36 33L29.4 35.4L27 42L24.6 35.4L18 33L24.6 30.6L27 24Z" fill="#fef08a">
+      <animate attributeName="opacity" values="0.35;1;0.35" dur="1.8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="scale" additive="sum" values="0.85;1.12;0.85" dur="1.8s" repeatCount="indefinite" origin="27 33"/>
+    </path>
+
+    <!-- Bottom-right golden sparkle -->
+    <path d="M97 78L98.8 83.2L104 85L98.8 86.8L97 92L95.2 86.8L90 85L95.2 83.2L97 78Z" fill="#fde68a">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Top-right crisp white star -->
+    <path d="M94 18L95.3 21.7L99 23L95.3 24.3L94 28L92.7 24.3L89 23L92.7 21.7L94 18Z" fill="#ffffff">
+      <animate attributeName="opacity" values="0.2;1;0.2" dur="1.5s" begin="0.4s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Floating glowing dust particles -->
+    <circle cx="28" cy="84" r="2.6" fill="#e0e7ff">
+      <animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.3s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="76" cy="24" r="2" fill="#fef08a">
+      <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.7s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Crisp Outer Rim -->
+  <rect x="7.5" y="7.5" width="113" height="113" rx="28.5" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2"/>
 </svg>
